@@ -15,7 +15,6 @@ class TestOMOPHubClient:
 
     def test_client_requires_api_key(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """Test that client raises error without API key."""
-        monkeypatch.setattr("omophub._client.default_api_key", None)
         monkeypatch.setattr(omophub, "api_key", None)
         monkeypatch.delenv("OMOPHUB_API_KEY", raising=False)
 
@@ -24,7 +23,6 @@ class TestOMOPHubClient:
 
     def test_client_reads_module_api_key(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """Test that client picks up module-level omophub.api_key set after import."""
-        monkeypatch.setattr("omophub._client.default_api_key", None)
         monkeypatch.delenv("OMOPHUB_API_KEY", raising=False)
         monkeypatch.setattr(omophub, "api_key", "oh_module_key")
 
@@ -36,7 +34,6 @@ class TestOMOPHubClient:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Test that client picks up OMOPHUB_API_KEY set after import."""
-        monkeypatch.setattr("omophub._client.default_api_key", None)
         monkeypatch.setattr(omophub, "api_key", None)
         monkeypatch.setenv("OMOPHUB_API_KEY", "oh_env_key")
 
@@ -46,7 +43,6 @@ class TestOMOPHubClient:
 
     def test_client_api_key_precedence(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """Explicit api_key overrides omophub.api_key, which overrides env var."""
-        monkeypatch.setattr("omophub._client.default_api_key", None)
         monkeypatch.setenv("OMOPHUB_API_KEY", "oh_env_key")
         monkeypatch.setattr(omophub, "api_key", "oh_module_key")
 
@@ -57,6 +53,27 @@ class TestOMOPHubClient:
         module_client = OMOPHub()
         assert module_client._api_key == "oh_module_key"
         module_client.close()
+
+    def test_explicit_empty_api_key_rejects_ambient_credentials(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv("OMOPHUB_API_KEY", "oh_env_key")
+        monkeypatch.setattr(omophub, "api_key", "oh_module_key")
+
+        with pytest.raises(AuthenticationError):
+            OMOPHub(api_key="")
+
+    def test_client_does_not_reuse_cleared_env_key(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(omophub, "api_key", None)
+        monkeypatch.setenv("OMOPHUB_API_KEY", "oh_original_key")
+        with OMOPHub() as client:
+            assert client._api_key == "oh_original_key"
+
+        monkeypatch.delenv("OMOPHUB_API_KEY")
+        with pytest.raises(AuthenticationError):
+            OMOPHub()
 
     def test_client_accepts_api_key(self, api_key: str) -> None:
         """Test that client accepts API key parameter."""
@@ -130,7 +147,6 @@ class TestAsyncOMOPHubClient:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Test that async client raises error without API key."""
-        monkeypatch.setattr("omophub._client.default_api_key", None)
         monkeypatch.setattr(omophub, "api_key", None)
         monkeypatch.delenv("OMOPHUB_API_KEY", raising=False)
 
@@ -141,7 +157,6 @@ class TestAsyncOMOPHubClient:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Test that async client resolves omophub.api_key and OMOPHUB_API_KEY."""
-        monkeypatch.setattr("omophub._client.default_api_key", None)
         monkeypatch.setattr(omophub, "api_key", None)
         monkeypatch.setenv("OMOPHUB_API_KEY", "oh_async_env_key")
 

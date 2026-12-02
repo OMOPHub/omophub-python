@@ -11,9 +11,6 @@ from ._config import (
     DEFAULT_MAX_RETRIES,
     DEFAULT_TIMEOUT,
 )
-from ._config import (
-    api_key as default_api_key,
-)
 from ._exceptions import AuthenticationError
 from ._http import AsyncHTTPClientImpl, SyncHTTPClient
 from ._request import AsyncRequest, Request
@@ -29,18 +26,13 @@ from .resources.vocabularies import AsyncVocabularies, Vocabularies
 
 def _resolve_api_key(api_key: str | None) -> str | None:
     """Resolve API key from explicit arg, omophub.api_key, or OMOPHUB_API_KEY."""
-    if api_key:
+    if api_key is not None:
         return api_key
     pkg = sys.modules.get("omophub")
     pkg_api_key = getattr(pkg, "api_key", None) if pkg is not None else None
-    if pkg_api_key and pkg_api_key != default_api_key:
+    if pkg_api_key is not None:
         return str(pkg_api_key)
-    env_api_key = os.environ.get("OMOPHUB_API_KEY")
-    if env_api_key:
-        return env_api_key
-    if pkg_api_key:
-        return str(pkg_api_key)
-    return default_api_key
+    return os.environ.get("OMOPHUB_API_KEY")
 
 
 class OMOPHub:
