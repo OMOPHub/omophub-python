@@ -1,0 +1,37 @@
+tests/unit/test_client.py
+  s_3b04f02560fe98::t_cd6fa1c898c18e 10-16,18-20,37,45-48,54,60,62,81,95,179,194
+  s_6a738fb04a82ad::t_1d1026b47844b2 17,21-36,38-44
+src/omophub/__init__.py
+  s_3b04f02560fe98::t_e47f3b2fe533a4 19-22,24,67-84,86
+  s_3b04f02560fe98::t_b922f810c3b12e 85
+  s_3b04f02560fe98::t_d3ac94d01ff1d1 87
+src/omophub/_client.py
+  s_3b04f02560fe98::t_e47f3b2fe533a4 11,64,216
+src/omophub/_config.py
+  s_3b04f02560fe98::t_b922f810c3b12e 23-25
+  s_3b04f02560fe98::t_e47f3b2fe533a4 17-22,26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "829ea3c1827ab3a90813cce0baf4b7d27d767c0f",
+  "prompts": {},
+  "sessions": {
+    "s_3b04f02560fe98": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a261d5-05cd-7281-a09e-df0e79f008b7",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "alex-omophub <alex@omophub.com>"
+    },
+    "s_6a738fb04a82ad": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a261d5-05cd-7281-a09e-df0e79f008b7",
+        "model": "unknown"
+      },
+      "human_author": "alex-omophub <alex@omophub.com>"
+    }
+  }
+}
