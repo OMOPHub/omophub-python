@@ -1,0 +1,19 @@
+CHANGELOG.md
+  s_3b04f02560fe98::t_8f070867a568b2 8-21,29-34,358-359
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "374c3c0424baf6073c2162cfb8d4802a02e52db4",
+  "prompts": {},
+  "sessions": {
+    "s_3b04f02560fe98": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a261d5-05cd-7281-a09e-df0e79f008b7",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "alex-omophub <alex@omophub.com>"
+    }
+  }
+}
