@@ -16,8 +16,12 @@ Async Example:
     ...     concept = await client.concepts.get(201826)
 """
 
+import sys
+from types import ModuleType
+
+from . import _config
 from ._client import AsyncOMOPHub, OMOPHub
-from ._config import api_key, api_url, max_retries, timeout
+from ._config import api_url, max_retries, timeout
 from ._exceptions import (
     APIError,
     AuthenticationError,
@@ -59,6 +63,27 @@ from .types import (
     Vocabulary,
     VocabularyStats,
 )
+
+
+class _OMOPHubModule(ModuleType):
+    """Keep the writable package attribute in sync with client configuration."""
+
+    @property
+    def api_key(self) -> str | None:
+        return _config.resolve_api_key()
+
+    @api_key.setter
+    def api_key(self, value: str | None) -> None:
+        _config.api_key = value
+
+    @api_key.deleter
+    def api_key(self) -> None:
+        _config.api_key = None
+
+
+# A plain module attribute would shadow the environment after assigning None.
+api_key: str | None = None
+sys.modules[__name__].__class__ = _OMOPHubModule
 
 __all__ = [
     "APIError",
