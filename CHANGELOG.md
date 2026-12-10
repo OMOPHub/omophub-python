@@ -5,13 +5,32 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.10.0] - 2026-09-08
+## [1.9.2] - 2026-12-10
+
+### Fixed
+
+- Synchronous and asynchronous clients now resolve credentials when you
+  create a client. An explicit key takes precedence over `omophub.api_key`,
+  then `OMOPHUB_API_KEY`. An explicit empty key raises `AuthenticationError`.
+- Reading `omophub.api_key` reflects the current environment when there is
+  no override. Assigning `None` clears the override. Existing clients keep
+  the key they received at construction.
+- `concepts.get_by_code()` now encodes vocabulary IDs and codes containing
+  reserved URL characters such as `/`. Pass both values as raw strings.
+- The distribution includes the `py.typed` marker so type checkers can
+  discover the SDK’s inline annotations.
 
 ### Changed
 
 - Autocomplete now calls the canonical `/search/autocomplete` endpoint and
   models its compact suggestion entries. `domain_ids` and the deprecated
   `domains` alias remain supported.
+
+### Security
+
+- Required `anyio>=4.14.2` and `certifi>=2026.10.19` for all installations.
+  The `fhirpy` extra also requires `aiohttp>=3.14.4`, `multidict>=6.9.1`,
+  and `urllib3>=2.8.0`. Refreshed the dependency lockfile.
 
 ## [1.9.1] - 2026-09-07
 
@@ -336,8 +355,8 @@ and are not shipped in the wheel/sdist.
 - Full type hints and PEP 561 compliance
 - HTTP/2 support via httpx
 
-[Unreleased]: https://github.com/omopHub/omophub-python/compare/v1.10.0...HEAD
-[1.10.0]: https://github.com/omopHub/omophub-python/compare/v1.9.1...v1.10.0
+[Unreleased]: https://github.com/omopHub/omophub-python/compare/v1.9.2...HEAD
+[1.9.2]: https://github.com/omopHub/omophub-python/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/omopHub/omophub-python/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/omopHub/omophub-python/compare/v1.8.1...v1.9.0
 [1.8.1]: https://github.com/omopHub/omophub-python/compare/v1.8.0...v1.8.1
