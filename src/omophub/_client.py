@@ -2,15 +2,14 @@
 
 from __future__ import annotations
 
+import os
+import sys
 from typing import Any
 
 from ._config import (
     DEFAULT_BASE_URL,
     DEFAULT_MAX_RETRIES,
     DEFAULT_TIMEOUT,
-)
-from ._config import (
-    api_key as default_api_key,
 )
 from ._exceptions import AuthenticationError
 from ._http import AsyncHTTPClientImpl, SyncHTTPClient
@@ -23,6 +22,17 @@ from .resources.mappings import AsyncMappings, Mappings
 from .resources.relationships import AsyncRelationships, Relationships
 from .resources.search import AsyncSearch, Search
 from .resources.vocabularies import AsyncVocabularies, Vocabularies
+
+
+def _resolve_api_key(api_key: str | None) -> str | None:
+    """Resolve API key from explicit arg, omophub.api_key, or OMOPHUB_API_KEY."""
+    if api_key is not None:
+        return api_key
+    pkg = sys.modules.get("omophub")
+    pkg_api_key = getattr(pkg, "api_key", None) if pkg is not None else None
+    if pkg_api_key is not None:
+        return str(pkg_api_key)
+    return os.environ.get("OMOPHUB_API_KEY")
 
 
 class OMOPHub:
@@ -63,7 +73,7 @@ class OMOPHub:
         Raises:
             AuthenticationError: If no API key is provided.
         """
-        self._api_key = api_key or default_api_key
+        self._api_key = _resolve_api_key(api_key)
         if not self._api_key:
             raise AuthenticationError(
                 "API key is required. Provide it as an argument, set the "
@@ -215,7 +225,7 @@ class AsyncOMOPHub:
         Raises:
             AuthenticationError: If no API key is provided.
         """
-        self._api_key = api_key or default_api_key
+        self._api_key = _resolve_api_key(api_key)
         if not self._api_key:
             raise AuthenticationError(
                 "API key is required. Provide it as an argument, set the "
