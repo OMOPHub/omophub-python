@@ -1,0 +1,24 @@
+src/omophub/_request.py
+  h_ab4fdc3d784201 102-103,234-235
+src/omophub/fhir_interop.py
+  h_ab4fdc3d784201 77,100
+src/omophub/resources/fhir.py
+  h_ab4fdc3d784201 261,265,285-286,290,315,375,427,431,463,501
+src/omophub/types/fhir.py
+  h_ab4fdc3d784201 5,9
+tests/unit/resources/test_fhir.py
+  h_ab4fdc3d784201 1069-1076
+tests/unit/test_request.py
+  h_ab4fdc3d784201 121-128,528-535
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "be8547be860bbeea55ad64ad51af111cc9633939",
+  "prompts": {},
+  "humans": {
+    "h_ab4fdc3d784201": {
+      "author": "alex-omophub <alex@omophub.com>"
+    }
+  }
+}
