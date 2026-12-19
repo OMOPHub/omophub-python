@@ -85,12 +85,19 @@ class FhirBatchResult(TypedDict):
     summary: FhirBatchSummary
 
 
+class FhirSelection(TypedDict):
+    """Why contextual selection chose a candidate and the hierarchy evidence used."""
+
+    reason: str
+    hierarchy: str
+
+
 class FhirCodeableConceptResult(TypedDict):
     """Response from ``POST /v1/fhir/resolve/codeable-concept``."""
 
     meta: NotRequired[ResponseMeta]
     input: dict[str, Any]
-    selection: NotRequired[dict[str, str]]
+    selection: NotRequired[FhirSelection]
     best_match: FhirResolveResult | None
     alternatives: list[FhirResolveResult]
     unresolved: list[dict[str, Any]]
