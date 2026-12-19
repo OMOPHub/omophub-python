@@ -1,0 +1,45 @@
+README.md
+  s_027c2343523788::t_88ecb25e169102 79-89
+src/omophub/_request.py
+  s_9f96a7071da775::t_03276ca327c5d6 95-97,100-105,143,162,178-180,203-205,227-229,232-237,275,294,310-312,332-334
+src/omophub/_types.py
+  s_9f96a7071da775::t_076289476ee99e 34-35
+src/omophub/fhir_interop.py
+  s_027c2343523788::t_41a04d569580c1 40-42,52,77-79,83-85,102-104
+src/omophub/resources/fhir.py
+  s_9f96a7071da775::t_c8000764a57da5 46,53,171-178,206,213-214,231,238-239,261-269,280-281,298-299,314-318,330-331,353-354,374-379,398,405-406,426-434,445-446,462-467,479-480,500-506
+src/omophub/types/common.py
+  s_9f96a7071da775::t_649051326d3223 34-35
+src/omophub/types/fhir.py
+  s_027c2343523788::t_8a8c19ff1184a0 5,9-11,67,83,91
+tests/unit/resources/test_fhir.py
+  s_027c2343523788::t_f2b22caa4fdbd6 11-12,299,318,799,809,820,1029-1068
+tests/unit/test_fhir_interop.py
+  s_027c2343523788::t_246dec8c7df4d6 55,57,81,83,119-129
+tests/unit/test_request.py
+  s_027c2343523788::t_cf3fdccf12872a 116-120,516-519
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b883912dfdf11e354c2f7be58dacea8b781beb53",
+  "prompts": {},
+  "sessions": {
+    "s_027c2343523788": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a289e3-2081-7f60-9c62-eea7f125067f",
+        "model": "unknown"
+      },
+      "human_author": "alex-omophub <alex@omophub.com>"
+    },
+    "s_9f96a7071da775": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a289e3-2081-7f60-9c62-eea7f125067f",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "alex-omophub <alex@omophub.com>"
+    }
+  }
+}
