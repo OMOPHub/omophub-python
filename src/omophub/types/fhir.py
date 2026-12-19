@@ -44,6 +44,7 @@ class FhirResolution(TypedDict):
     # pattern). Present only when the source has a ``Maps to value`` target.
     value_as_concept: NotRequired[ResolvedConcept]
     value_target_field: NotRequired[str]
+    resolution_reason: NotRequired[str]
     mapping_type: str
     target_table: str | None
     domain_resource_alignment: str
@@ -89,6 +90,7 @@ class FhirCodeableConceptResult(TypedDict):
 
     meta: NotRequired[ResponseMeta]
     input: dict[str, Any]
+    selection: NotRequired[dict[str, str]]
     best_match: FhirResolveResult | None
     alternatives: list[FhirResolveResult]
     unresolved: list[dict[str, Any]]

@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from types import ModuleType, SimpleNamespace
+from unittest.mock import Mock
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
@@ -39,7 +42,7 @@ class TestGetFhirpyClient:
     ) -> None:
         """When ``fhirpy`` is not installed, we raise with an install hint."""
         # Ensure any cached import is cleared.
-        monkeypatch.setitem(sys.modules, "fhirpy", None)  # type: ignore[arg-type]
+        monkeypatch.setitem(sys.modules, "fhirpy", None)
         from omophub.fhir_interop import get_fhirpy_client
 
         with pytest.raises(ImportError, match="pip install omophub\\[fhirpy\\]"):
@@ -122,8 +125,59 @@ def test_fhirpy_release_header(monkeypatch: pytest.MonkeyPatch) -> None:
     from omophub.fhir_interop import get_async_fhirpy_client, get_fhirpy_client
 
     fake = SimpleNamespace(SyncFHIRClient=dict, AsyncFHIRClient=dict)
-    monkeypatch.setitem(sys.modules, "fhirpy", fake)  # type: ignore[arg-type]
+    monkeypatch.setitem(sys.modules, "fhirpy", fake)
     for create in (get_fhirpy_client, get_async_fhirpy_client):
         config = create("oh_test", "r5", vocab_release="2024.2")
         assert config["extra_headers"] == {"X-Vocab-Release": "2024.2"}
         assert config["url"].endswith("/r5")
+
+
+@pytest.mark.parametrize(
+    ("text_key", "date_key"),
+    [("valueCode", "valueDate"), ("valueString", "valueDateTime")],
+)
+def test_raw_lookup_preserves_properties_and_display(
+    monkeypatch: pytest.MonkeyPatch, text_key: str, date_key: str
+) -> None:
+    """Exercise the optional client's real request builder and JSON decoder."""
+    pytest.importorskip("fhirpy")
+    requests = pytest.importorskip("requests")
+    from omophub.fhir_interop import get_fhirpy_client
+
+    def prop(code: str, key: str, value: object) -> dict[str, object]:
+        return {
+            "name": "property",
+            "part": [
+                {"name": "code", "valueCode": code},
+                {"name": "value", key: value},
+            ],
+        }
+
+    payload = {
+        "resourceType": "Parameters",
+        "parameter": [
+            prop("vocabulary-id", text_key, "TEST"),
+            prop("valid-start-date", date_key, "2024-01-01"),
+            prop("valid-end-date", date_key, "2099-12-31"),
+            prop("Maps to", "valueCoding", {"system": "urn:test", "code": "123"}),
+            prop("Maps to", "valueCoding", {"system": "urn:test", "code": "456"}),
+            {"name": "display", "valueString": "Example"},
+        ],
+    }
+
+    transport = Mock(
+        return_value=SimpleNamespace(
+            status_code=200, content=json.dumps(payload).encode()
+        )
+    )
+    monkeypatch.setattr(requests.sessions.Session, "send", transport)
+    client = get_fhirpy_client("oh_test", "r5", vocab_release="2024.2")
+    params = {"system": "http://example.org", "code": "001"}
+    result = client.execute("CodeSystem/$lookup", method="GET", params=params)
+    transport.assert_called_once()
+    request = transport.call_args.args[0]
+    url = urlsplit(request.url)
+    assert url.path == "/fhir/r5/CodeSystem/$lookup"
+    assert parse_qs(url.query) == {key: [value] for key, value in params.items()}
+    assert request.headers["X-Vocab-Release"] == "2024.2"
+    assert result == payload

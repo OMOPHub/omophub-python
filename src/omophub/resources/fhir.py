@@ -145,6 +145,7 @@ def _build_resolve_body(
     include_recommendations: bool = False,
     recommendations_limit: int = 5,
     include_quality: bool = False,
+    resolution_mode: str | None = None,
     on_unmapped: str | None = None,
 ) -> dict[str, Any]:
     body: dict[str, Any] = {}
@@ -163,6 +164,8 @@ def _build_resolve_body(
         body["recommendations_limit"] = recommendations_limit
     if include_quality:
         body["include_quality"] = True
+    if resolution_mode is not None:
+        body["resolution_mode"] = resolution_mode
     if on_unmapped is not None:
         body["on_unmapped"] = on_unmapped
     return body
@@ -209,6 +212,7 @@ class Fhir:
         include_recommendations: bool = False,
         recommendations_limit: int = 5,
         include_quality: bool = False,
+        resolution_mode: str | None = None,
         on_unmapped: str | None = None,
         vocab_release: str | None = None,
         include_meta: bool = False,
@@ -256,6 +260,7 @@ class Fhir:
             include_recommendations=include_recommendations,
             recommendations_limit=recommendations_limit,
             include_quality=include_quality,
+            resolution_mode=resolution_mode,
             on_unmapped=on_unmapped,
         )
         if version is None and coding is not None and system is None and code is None:
@@ -276,6 +281,7 @@ class Fhir:
         include_recommendations: bool = False,
         recommendations_limit: int = 5,
         include_quality: bool = False,
+        resolution_mode: str | None = None,
         on_unmapped: str | None = None,
         vocab_release: str | None = None,
         include_meta: bool = False,
@@ -310,6 +316,8 @@ class Fhir:
             body["recommendations_limit"] = recommendations_limit
         if include_quality:
             body["include_quality"] = True
+        if resolution_mode is not None:
+            body["resolution_mode"] = resolution_mode
         if on_unmapped is not None:
             body["on_unmapped"] = on_unmapped
         if vocab_release:
@@ -327,6 +335,8 @@ class Fhir:
         include_recommendations: bool = False,
         recommendations_limit: int = 5,
         include_quality: bool = False,
+        resolution_mode: str | None = None,
+        selection_policy: str | None = None,
         on_unmapped: str | None = None,
         vocab_release: str | None = None,
         include_meta: bool = False,
@@ -370,6 +380,10 @@ class Fhir:
             body["recommendations_limit"] = recommendations_limit
         if include_quality:
             body["include_quality"] = True
+        if resolution_mode is not None:
+            body["resolution_mode"] = resolution_mode
+        if selection_policy is not None:
+            body["selection_policy"] = selection_policy
         if on_unmapped is not None:
             body["on_unmapped"] = on_unmapped
         if vocab_release:
@@ -402,6 +416,7 @@ class AsyncFhir:
         include_recommendations: bool = False,
         recommendations_limit: int = 5,
         include_quality: bool = False,
+        resolution_mode: str | None = None,
         on_unmapped: str | None = None,
         vocab_release: str | None = None,
         include_meta: bool = False,
@@ -422,6 +437,7 @@ class AsyncFhir:
             include_recommendations=include_recommendations,
             recommendations_limit=recommendations_limit,
             include_quality=include_quality,
+            resolution_mode=resolution_mode,
             on_unmapped=on_unmapped,
         )
         if version is None and coding is not None and system is None and code is None:
@@ -442,6 +458,7 @@ class AsyncFhir:
         include_recommendations: bool = False,
         recommendations_limit: int = 5,
         include_quality: bool = False,
+        resolution_mode: str | None = None,
         on_unmapped: str | None = None,
         vocab_release: str | None = None,
         include_meta: bool = False,
@@ -458,6 +475,8 @@ class AsyncFhir:
             body["recommendations_limit"] = recommendations_limit
         if include_quality:
             body["include_quality"] = True
+        if resolution_mode is not None:
+            body["resolution_mode"] = resolution_mode
         if on_unmapped is not None:
             body["on_unmapped"] = on_unmapped
         if vocab_release:
@@ -476,6 +495,8 @@ class AsyncFhir:
         include_recommendations: bool = False,
         recommendations_limit: int = 5,
         include_quality: bool = False,
+        resolution_mode: str | None = None,
+        selection_policy: str | None = None,
         on_unmapped: str | None = None,
         vocab_release: str | None = None,
         include_meta: bool = False,
@@ -496,6 +517,10 @@ class AsyncFhir:
             body["recommendations_limit"] = recommendations_limit
         if include_quality:
             body["include_quality"] = True
+        if resolution_mode is not None:
+            body["resolution_mode"] = resolution_mode
+        if selection_policy is not None:
+            body["selection_policy"] = selection_policy
         if on_unmapped is not None:
             body["on_unmapped"] = on_unmapped
         if vocab_release:

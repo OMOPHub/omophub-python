@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from types import SimpleNamespace
+from typing import TYPE_CHECKING, Any
 
 import pytest
 import respx
@@ -16,7 +17,7 @@ if TYPE_CHECKING:
 
 # -- Fixtures ----------------------------------------------------------------
 
-SNOMED_RESOLVE_RESPONSE = {
+SNOMED_RESOLVE_RESPONSE: dict[str, Any] = {
     "success": True,
     "data": {
         "input": {
@@ -736,14 +737,6 @@ class _DuckCoding:
         self.display = display
 
 
-class _DuckCodeableConcept:
-    """Stand-in for a CodeableConcept-like object."""
-
-    def __init__(self, coding: list[object], text: str | None = None) -> None:
-        self.coding = coding
-        self.text = text
-
-
 class TestExtractCodingHelper:
     """Tests for ``_extract_coding`` and ``_coding_to_dict`` normalizers."""
 
@@ -825,7 +818,6 @@ class TestExtractCodingHelper:
         """Duck objects with extra attributes are also filtered to the
         allowed key set.
         """
-        from types import SimpleNamespace
 
         from omophub.resources.fhir import _ALLOWED_CODING_KEYS, _coding_to_dict
 
@@ -948,7 +940,7 @@ class TestFhirDuckTyping:
         route = respx.post(f"{base_url}/fhir/resolve/codeable-concept").mock(
             return_value=Response(200, json=CODEABLE_CONCEPT_RESPONSE)
         )
-        cc = _DuckCodeableConcept(
+        cc = SimpleNamespace(
             coding=[
                 _DuckCoding(
                     system="http://snomed.info/sct",
@@ -1012,7 +1004,7 @@ class TestFhirDuckTyping:
         route = respx.post(f"{base_url}/fhir/resolve/codeable-concept").mock(
             return_value=Response(200, json=CODEABLE_CONCEPT_RESPONSE)
         )
-        cc = _DuckCodeableConcept(
+        cc = SimpleNamespace(
             coding=(  # tuple, not a list - exercises the list() conversion
                 _DuckCoding(
                     system="http://snomed.info/sct",
@@ -1034,7 +1026,6 @@ async def test_release_and_source_version(
     sync_client: OMOPHub, async_client: AsyncOMOPHub, base_url: str, asynchronous: bool
 ) -> None:
     import json
-    from types import SimpleNamespace
 
     meta = {
         "vocab_release": "2024.2",
@@ -1051,19 +1042,49 @@ async def test_release_and_source_version(
         ("resolve_batch", "/batch", "codings"),
         ("resolve_codeable_concept", "/codeable-concept", "coding"),
     ]:
+        item = {
+            "input": coding,
+            "resolution": {
+                "resolution_reason": "no_standard_mapping",
+                "standard_concept": {"concept_id": 0},
+                "alternative_standard_concepts": [],
+            },
+        }
+        by_field: dict[str, dict[str, object]] = {
+            "": item,
+            "codings": {"results": [item]},
+            "coding": {
+                "selection": {
+                    "reason": "only_candidate",
+                    "hierarchy": "not_applicable",
+                },
+                "best_match": item,
+                "alternatives": [],
+                "unresolved": [],
+            },
+        }
+        data = by_field[field]
         route = respx.post(f"{base_url}/fhir/resolve{suffix}").mock(
             return_value=Response(
-                200, json={"success": True, "data": {"example": 1}, "meta": meta}
+                200, json={"success": True, "data": data, "meta": meta}
             )
         )
         fhir = async_client.fhir if asynchronous else sync_client.fhir
         options = {field or "coding": [coding] if field else SimpleNamespace(**coding)}
         call = getattr(fhir, method)(
-            **options, vocab_release="20240830", include_meta=True
+            **options,
+            vocab_release="20240830",
+            include_meta=True,
+            resolution_mode="exact",
+            **({"selection_policy": "contextual"} if field == "coding" else {}),
         )
         result = await call if asynchronous else call
-        assert result == {"example": 1, "meta": meta}
+        assert route.call_count == 1
+        assert result == {**data, "meta": meta}
         body = json.loads(route.calls.last.request.content)
+        assert body["resolution_mode"] == "exact"
+        if field == "coding":
+            assert body["selection_policy"] == "contextual"
         assert body["vocab_release"] == "20240830"
         assert (body[field][0] if field else body)["version"] == coding["version"]
 
