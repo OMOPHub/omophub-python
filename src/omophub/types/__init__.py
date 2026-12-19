@@ -26,6 +26,7 @@ from .fhir import (
     FhirCodeableConceptResult,
     FhirResolution,
     FhirResolveResult,
+    FhirSelection,
     RecommendedConceptOutput,
     ResolvedConcept,
 )
@@ -107,6 +108,7 @@ __all__ = [
     "FhirCodeableConceptResult",
     "FhirResolution",
     "FhirResolveResult",
+    "FhirSelection",
     "HierarchyPath",
     "HierarchySummary",
     "Mapping",

@@ -205,6 +205,12 @@ params = fhir.execute(
 )
 ```
 
+For raw `CodeSystem/$lookup` responses, find `display` by name and read
+`valueString`. Keep repeated `property` entries. For `vocabulary-id` and
+`invalid-reason`, read `valueString` with `valueCode` as a fallback for older
+servers. For `valid-start-date` and `valid-end-date`, read `valueDateTime`
+with `valueDate` as a fallback.
+
 **When to use which**: the Concept Resolver (`client.fhir.resolve`) gives you OMOP-enriched answers - standard concept ID, CDM target table, mapping quality. Use `fhirpy` via `get_fhirpy_client()` when you need raw FHIR responses for FHIR-native tooling.
 
 ## Semantic Search

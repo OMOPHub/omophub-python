@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.11.0] - 2026-12-19
+
+### Added
+
+- Sync and async FHIR resolvers accept `resolution_mode="exact"` to disable semantic fallback. CodeableConcept resolution accepts `selection_policy="contextual"` for clinical ranking.
+- Typed results include selection evidence, resolution reasons and alternative mappings.
+
+### Compatibility
+
+- The optional fhirpy client preserves repeated properties and both legacy and updated `$lookup` value types. Resolver defaults are unchanged.
+
 ## [1.10.0] - 2026-12-19
 
 ### Added
@@ -365,7 +376,8 @@ and are not shipped in the wheel/sdist.
 - Full type hints and PEP 561 compliance
 - HTTP/2 support via httpx
 
-[Unreleased]: https://github.com/omopHub/omophub-python/compare/v1.10.0...HEAD
+[Unreleased]: https://github.com/OMOPHub/omophub-python/compare/v1.11.0...HEAD
+[1.11.0]: https://github.com/OMOPHub/omophub-python/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/omopHub/omophub-python/compare/v1.9.2...v1.10.0
 [1.9.2]: https://github.com/omopHub/omophub-python/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/omopHub/omophub-python/compare/v1.9.0...v1.9.1

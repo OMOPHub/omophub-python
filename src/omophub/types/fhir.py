@@ -44,6 +44,7 @@ class FhirResolution(TypedDict):
     # pattern). Present only when the source has a ``Maps to value`` target.
     value_as_concept: NotRequired[ResolvedConcept]
     value_target_field: NotRequired[str]
+    resolution_reason: NotRequired[str]
     mapping_type: str
     target_table: str | None
     domain_resource_alignment: str
@@ -84,11 +85,19 @@ class FhirBatchResult(TypedDict):
     summary: FhirBatchSummary
 
 
+class FhirSelection(TypedDict):
+    """Why contextual selection chose a candidate and the hierarchy evidence used."""
+
+    reason: str
+    hierarchy: str
+
+
 class FhirCodeableConceptResult(TypedDict):
     """Response from ``POST /v1/fhir/resolve/codeable-concept``."""
 
     meta: NotRequired[ResponseMeta]
     input: dict[str, Any]
+    selection: NotRequired[FhirSelection]
     best_match: FhirResolveResult | None
     alternatives: list[FhirResolveResult]
     unresolved: list[dict[str, Any]]
