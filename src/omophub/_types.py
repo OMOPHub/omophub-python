@@ -31,6 +31,8 @@ class ResponseMeta(TypedDict):
     request_id: NotRequired[str]
     timestamp: NotRequired[str]
     vocab_release: NotRequired[str]
+    omop_version: NotRequired[str]
+    fhir_id: NotRequired[str]
     pagination: NotRequired[PaginationMeta]
 
 

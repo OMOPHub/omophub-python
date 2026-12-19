@@ -37,7 +37,9 @@ def get_fhir_server_url(version: FhirVersion = "r4") -> str:
     return f"{_FHIR_BASE}/{version}"
 
 
-def get_fhirpy_client(api_key: str, version: FhirVersion = "r4") -> Any:
+def get_fhirpy_client(
+    api_key: str, version: FhirVersion = "r4", *, vocab_release: str | None = None
+) -> Any:
     """Return a ``fhirpy.SyncFHIRClient`` pre-configured for OMOPHub.
 
     Requires the ``fhirpy`` package. Install with::
@@ -47,6 +49,7 @@ def get_fhirpy_client(api_key: str, version: FhirVersion = "r4") -> Any:
     Args:
         api_key: OMOPHub API key (``oh_...``).
         version: FHIR version prefix.
+        vocab_release: Optional OMOP vocabulary release.
 
     Returns:
         A ``SyncFHIRClient`` instance pointed at OMOPHub with the
@@ -71,10 +74,13 @@ def get_fhirpy_client(api_key: str, version: FhirVersion = "r4") -> Any:
     return SyncFHIRClient(
         url=get_fhir_server_url(version),
         authorization=f"Bearer {api_key}",
+        extra_headers={"X-Vocab-Release": vocab_release} if vocab_release else None,
     )
 
 
-def get_async_fhirpy_client(api_key: str, version: FhirVersion = "r4") -> Any:
+def get_async_fhirpy_client(
+    api_key: str, version: FhirVersion = "r4", *, vocab_release: str | None = None
+) -> Any:
     """Return a ``fhirpy.AsyncFHIRClient`` pre-configured for OMOPHub.
 
     Async counterpart of :func:`get_fhirpy_client`. Same install hint.
@@ -91,6 +97,7 @@ def get_async_fhirpy_client(api_key: str, version: FhirVersion = "r4") -> Any:
     return AsyncFHIRClient(
         url=get_fhir_server_url(version),
         authorization=f"Bearer {api_key}",
+        extra_headers={"X-Vocab-Release": vocab_release} if vocab_release else None,
     )
 
 

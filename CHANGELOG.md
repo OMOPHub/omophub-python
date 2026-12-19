@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.10.0] - 2026-12-19
+
+### Added
+
+- Sync and async FHIR resolvers accept `vocab_release` and `include_meta=True`. The latter exposes the served alias, OMOP date and FHIR instance ID without changing the default result shape. Both fhirpy helpers also accept `vocab_release`.
+
+### Fixed
+
+- The client sends `vocab_version` using `X-Vocab-Release` and respects per-request selections. All resolver methods now forward `Coding.version`. An incompatible source edition can cause the API to reject the whole request, including a batch.
+
 ## [1.9.2] - 2026-12-10
 
 ### Fixed
@@ -355,7 +365,8 @@ and are not shipped in the wheel/sdist.
 - Full type hints and PEP 561 compliance
 - HTTP/2 support via httpx
 
-[Unreleased]: https://github.com/omopHub/omophub-python/compare/v1.9.2...HEAD
+[Unreleased]: https://github.com/omopHub/omophub-python/compare/v1.10.0...HEAD
+[1.10.0]: https://github.com/omopHub/omophub-python/compare/v1.9.2...v1.10.0
 [1.9.2]: https://github.com/omopHub/omophub-python/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/omopHub/omophub-python/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/omopHub/omophub-python/compare/v1.8.1...v1.9.0

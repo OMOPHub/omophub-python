@@ -76,6 +76,17 @@ ancestors = client.hierarchy.ancestors(201826, max_levels=3)
 
 ## FHIR-to-OMOP Resolution
 
+Use `vocab_version` on the client to set the default OMOP release. Pass
+`vocab_release` to any sync or async resolver method to override it for one call.
+With `include_meta=True`, `result["meta"]` contains `vocab_release`, `omop_version`
+and `fhir_id`. The default result stays unwrapped. Both fhirpy client helpers
+also accept `vocab_release` separately from the FHIR protocol version.
+
+For example, `2024.2`, `20240830` and `omop-v20240830` select the same release.
+The SDK sends the client default in `X-Vocab-Release`. A source `Coding.version`
+must match the edition in that release. A mismatch can reject a whole batch.
+Omit the source version when it is unknown.
+
 Resolve FHIR coded values to OMOP standard concepts in one call:
 
 ```python

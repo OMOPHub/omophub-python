@@ -6,6 +6,8 @@ from typing import Any, Protocol, TypedDict, runtime_checkable
 
 from typing_extensions import NotRequired
 
+from .common import ResponseMeta  # noqa: TC001 - used by get_type_hints at runtime
+
 
 class ResolvedConcept(TypedDict):
     """Concept shape returned by the FHIR resolver."""
@@ -61,6 +63,7 @@ class FhirResolution(TypedDict):
 class FhirResolveResult(TypedDict):
     """Response from ``POST /v1/fhir/resolve``."""
 
+    meta: NotRequired[ResponseMeta]
     input: dict[str, Any]
     resolution: FhirResolution
 
@@ -76,6 +79,7 @@ class FhirBatchSummary(TypedDict):
 class FhirBatchResult(TypedDict):
     """Response from ``POST /v1/fhir/resolve/batch``."""
 
+    meta: NotRequired[ResponseMeta]
     results: list[dict[str, Any]]
     summary: FhirBatchSummary
 
@@ -83,6 +87,7 @@ class FhirBatchResult(TypedDict):
 class FhirCodeableConceptResult(TypedDict):
     """Response from ``POST /v1/fhir/resolve/codeable-concept``."""
 
+    meta: NotRequired[ResponseMeta]
     input: dict[str, Any]
     best_match: FhirResolveResult | None
     alternatives: list[FhirResolveResult]

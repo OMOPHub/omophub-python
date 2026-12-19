@@ -52,8 +52,9 @@ class TestGetFhirpyClient:
         captured: dict[str, object] = {}
 
         def _fake_sync_client(
-            *, url: str, authorization: str
+            *, url: str, authorization: str, extra_headers: dict[str, str] | None = None
         ) -> SimpleNamespace:
+            assert extra_headers is None
             captured["url"] = url
             captured["authorization"] = authorization
             return SimpleNamespace(url=url, authorization=authorization)
@@ -77,8 +78,9 @@ class TestGetFhirpyClient:
         captured: dict[str, object] = {}
 
         def _fake_async_client(
-            *, url: str, authorization: str
+            *, url: str, authorization: str, extra_headers: dict[str, str] | None = None
         ) -> SimpleNamespace:
+            assert extra_headers is None
             captured["url"] = url
             captured["authorization"] = authorization
             return SimpleNamespace(url=url, authorization=authorization)
@@ -114,3 +116,14 @@ class TestOMOPHubFhirServerUrlProperty:
 
         client = AsyncOMOPHub(api_key="oh_test")
         assert client.fhir_server_url == "https://fhir.omophub.com/fhir/r4"
+
+
+def test_fhirpy_release_header(monkeypatch: pytest.MonkeyPatch) -> None:
+    from omophub.fhir_interop import get_async_fhirpy_client, get_fhirpy_client
+
+    fake = SimpleNamespace(SyncFHIRClient=dict, AsyncFHIRClient=dict)
+    monkeypatch.setitem(sys.modules, "fhirpy", fake)  # type: ignore[arg-type]
+    for create in (get_fhirpy_client, get_async_fhirpy_client):
+        config = create("oh_test", "r5", vocab_release="2024.2")
+        assert config["extra_headers"] == {"X-Vocab-Release": "2024.2"}
+        assert config["url"].endswith("/r5")
