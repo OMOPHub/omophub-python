@@ -8,6 +8,8 @@ import pytest
 import respx
 from httpx import Response
 
+from omophub._exceptions import APIError
+
 if TYPE_CHECKING:
     from omophub import AsyncOMOPHub, OMOPHub
 
@@ -294,7 +296,7 @@ class TestFhirSync:
             )
         )
 
-        with pytest.raises(Exception):
+        with pytest.raises(APIError):
             sync_client.fhir.resolve(system="http://snomed.info/sc", code="44054006")
 
     @respx.mock
@@ -313,7 +315,7 @@ class TestFhirSync:
             )
         )
 
-        with pytest.raises(Exception):
+        with pytest.raises(APIError):
             sync_client.fhir.resolve(
                 system="http://www.ama-assn.org/go/cpt", code="99213"
             )
@@ -794,7 +796,7 @@ class TestExtractCodingHelper:
     def test_coding_to_dict_filters_unknown_keys_from_dict(self) -> None:
         """Dict inputs with FHIR metadata keys must be filtered to the
         resolver's allowed key set - the server should never see
-        ``extension`` or version markers from
+        ``extension`` or element IDs from
         ``fhir.resources.Coding.model_dump()``. FHIR's camelCase
         ``userSelected`` is mapped to the API's ``user_selected``.
         """
@@ -804,7 +806,7 @@ class TestExtractCodingHelper:
             "system": "http://snomed.info/sct",
             "code": "44054006",
             "display": "Type 2 diabetes mellitus",
-            "version": "20240301",  # Not in allowed keys
+            "version": "20240301",
             "userSelected": True,  # FHIR camelCase -> user_selected
             "extension": [{"url": "http://example.com"}],
             "id": "coding-1",
@@ -815,6 +817,7 @@ class TestExtractCodingHelper:
             "system": "http://snomed.info/sct",
             "code": "44054006",
             "display": "Type 2 diabetes mellitus",
+            "version": "20240301",
             "user_selected": True,
         }
 
@@ -1023,3 +1026,43 @@ class TestFhirDuckTyping:
         sent = route.calls.last.request.content.decode()
         assert "44054006" in sent
         assert "E11.9" in sent
+
+
+@pytest.mark.parametrize("asynchronous", [False, True])
+@respx.mock
+async def test_release_and_source_version(
+    sync_client: OMOPHub, async_client: AsyncOMOPHub, base_url: str, asynchronous: bool
+) -> None:
+    import json
+    from types import SimpleNamespace
+
+    meta = {
+        "vocab_release": "2024.2",
+        "omop_version": "20240830",
+        "fhir_id": "omop-v20240830",
+    }
+    coding = {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "A05.1",
+        "version": "ICD10CM FY2025 code descriptions",
+    }
+    for method, suffix, field in [
+        ("resolve", "", ""),
+        ("resolve_batch", "/batch", "codings"),
+        ("resolve_codeable_concept", "/codeable-concept", "coding"),
+    ]:
+        route = respx.post(f"{base_url}/fhir/resolve{suffix}").mock(
+            return_value=Response(
+                200, json={"success": True, "data": {"example": 1}, "meta": meta}
+            )
+        )
+        fhir = async_client.fhir if asynchronous else sync_client.fhir
+        options = {field or "coding": [coding] if field else SimpleNamespace(**coding)}
+        call = getattr(fhir, method)(
+            **options, vocab_release="20240830", include_meta=True
+        )
+        result = await call if asynchronous else call
+        assert result == {"example": 1, "meta": meta}
+        body = json.loads(route.calls.last.request.content)
+        assert body["vocab_release"] == "20240830"
+        assert (body[field][0] if field else body)["version"] == coding["version"]

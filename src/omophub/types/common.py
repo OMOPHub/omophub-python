@@ -31,6 +31,8 @@ class ResponseMeta(TypedDict, total=False):
     request_id: str
     timestamp: str
     vocab_release: str
+    omop_version: str
+    fhir_id: str
     pagination: PaginationMeta
 
 

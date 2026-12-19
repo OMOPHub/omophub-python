@@ -92,11 +92,17 @@ class Request(Generic[T]):
         self._api_key = api_key
         self._vocab_version = vocab_version
 
-    def _get_auth_headers(self) -> dict[str, str]:
+    def _get_auth_headers(
+        self, params: dict[str, Any] | None = None, body: dict[str, Any] | None = None
+    ) -> dict[str, str]:
         """Get authentication headers."""
         headers = {"Authorization": f"Bearer {self._api_key}"}
-        if self._vocab_version:
-            headers["X-Vocab-Version"] = self._vocab_version
+        if (
+            self._vocab_version
+            and (params or {}).get("vocab_release") is None
+            and (body or {}).get("vocab_release") is None
+        ):
+            headers["X-Vocab-Release"] = self._vocab_version
         return headers
 
     def _build_url(self, path: str) -> str:
@@ -134,7 +140,7 @@ class Request(Generic[T]):
         content, status_code, headers = self._http_client.request(
             "GET",
             url,
-            headers=self._get_auth_headers(),
+            headers=self._get_auth_headers(params),
             params=params,
         )
         return self._parse_response(content, status_code, headers)
@@ -153,7 +159,7 @@ class Request(Generic[T]):
         content, status_code, headers = self._http_client.request(
             "GET",
             url,
-            headers=self._get_auth_headers(),
+            headers=self._get_auth_headers(params),
             params=params,
         )
         return self._parse_response_raw(content, status_code, headers)
@@ -169,7 +175,9 @@ class Request(Generic[T]):
         content, status_code, headers = self._http_client.request(
             "POST",
             url,
-            headers=self._get_auth_headers(),
+            headers=self._get_auth_headers(
+                params, json_data if path.startswith("/fhir/resolve") else None
+            ),
             params=params,
             json=json_data,
         )
@@ -192,7 +200,9 @@ class Request(Generic[T]):
         content, status_code, headers = self._http_client.request(
             "POST",
             url,
-            headers=self._get_auth_headers(),
+            headers=self._get_auth_headers(
+                params, json_data if path.startswith("/fhir/resolve") else None
+            ),
             params=params,
             json=json_data,
         )
@@ -214,11 +224,17 @@ class AsyncRequest(Generic[T]):
         self._api_key = api_key
         self._vocab_version = vocab_version
 
-    def _get_auth_headers(self) -> dict[str, str]:
+    def _get_auth_headers(
+        self, params: dict[str, Any] | None = None, body: dict[str, Any] | None = None
+    ) -> dict[str, str]:
         """Get authentication headers."""
         headers = {"Authorization": f"Bearer {self._api_key}"}
-        if self._vocab_version:
-            headers["X-Vocab-Version"] = self._vocab_version
+        if (
+            self._vocab_version
+            and (params or {}).get("vocab_release") is None
+            and (body or {}).get("vocab_release") is None
+        ):
+            headers["X-Vocab-Release"] = self._vocab_version
         return headers
 
     def _build_url(self, path: str) -> str:
@@ -256,7 +272,7 @@ class AsyncRequest(Generic[T]):
         content, status_code, headers = await self._http_client.request(
             "GET",
             url,
-            headers=self._get_auth_headers(),
+            headers=self._get_auth_headers(params),
             params=params,
         )
         return self._parse_response(content, status_code, headers)
@@ -275,7 +291,7 @@ class AsyncRequest(Generic[T]):
         content, status_code, headers = await self._http_client.request(
             "GET",
             url,
-            headers=self._get_auth_headers(),
+            headers=self._get_auth_headers(params),
             params=params,
         )
         return self._parse_response_raw(content, status_code, headers)
@@ -291,7 +307,9 @@ class AsyncRequest(Generic[T]):
         content, status_code, headers = await self._http_client.request(
             "POST",
             url,
-            headers=self._get_auth_headers(),
+            headers=self._get_auth_headers(
+                params, json_data if path.startswith("/fhir/resolve") else None
+            ),
             params=params,
             json=json_data,
         )
@@ -311,7 +329,9 @@ class AsyncRequest(Generic[T]):
         content, status_code, headers = await self._http_client.request(
             "POST",
             url,
-            headers=self._get_auth_headers(),
+            headers=self._get_auth_headers(
+                params, json_data if path.startswith("/fhir/resolve") else None
+            ),
             params=params,
             json=json_data,
         )

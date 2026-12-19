@@ -43,13 +43,14 @@ def _extract_coding(
 
 
 # Keys the FHIR Concept Resolver accepts on a single coding item. Any
-# other keys in a dict input (e.g. ``extension``, ``version`` from
+# other keys in a dict input (e.g. ``extension`` from
 # ``fhir.resources.Coding.model_dump()``) are dropped so the server never
 # sees FHIR metadata it does not understand. FHIR's camelCase
 # ``userSelected`` is mapped to the API's snake_case ``user_selected`` in
 # :func:`_coding_to_dict`.
 _ALLOWED_CODING_KEYS: tuple[str, ...] = (
     "system",
+    "version",
     "code",
     "display",
     "vocabulary_id",
@@ -167,6 +168,14 @@ def _build_resolve_body(
     return body
 
 
+def _result(response: dict[str, Any], include_meta: bool) -> Any:
+    """Keep the original unwrapped result unless the caller requests metadata."""
+    data = response.get("data", response)
+    if include_meta and "data" in response and "meta" in response:
+        return {**data, "meta": response["meta"]}
+    return data
+
+
 class Fhir:
     """Synchronous FHIR resolver resource.
 
@@ -194,12 +203,15 @@ class Fhir:
         code: str | None = None,
         display: str | None = None,
         coding: CodingInput | None = None,
+        version: str | None = None,
         vocabulary_id: str | None = None,
         resource_type: str | None = None,
         include_recommendations: bool = False,
         recommendations_limit: int = 5,
         include_quality: bool = False,
         on_unmapped: str | None = None,
+        vocab_release: str | None = None,
+        include_meta: bool = False,
     ) -> FhirResolveResult:
         """Resolve a single FHIR Coding to an OMOP standard concept.
 
@@ -216,12 +228,15 @@ class Fhir:
             system: FHIR code system URI (e.g. ``http://snomed.info/sct``)
             code: Code value from the FHIR Coding
             display: Human-readable text (semantic search fallback)
+            version: Exact source Coding.version within the selected release
             coding: Any Coding-like input - dict, TypedDict, or object
             vocabulary_id: Direct OMOP vocabulary_id, bypasses URI resolution
             resource_type: FHIR resource type for domain alignment check
             include_recommendations: Include Phoebe recommendations
             recommendations_limit: Max recommendations to return (1-20)
             include_quality: Include mapping quality signal
+            vocab_release: Release alias, YYYYMMDD date or FHIR ID for this request
+            include_meta: Include served release information under meta
             on_unmapped: ``"error"`` (default) raises 404 when nothing
                 resolves; ``"sentinel"`` returns a ``concept_id`` 0 record
 
@@ -243,7 +258,15 @@ class Fhir:
             include_quality=include_quality,
             on_unmapped=on_unmapped,
         )
-        return self._request.post("/fhir/resolve", json_data=body)
+        if version is None and coding is not None:
+            version = _coding_to_dict(coding).get("version")
+        if version is not None:
+            body["version"] = version
+        if vocab_release is not None:
+            body["vocab_release"] = vocab_release
+        return _result(
+            self._request.post_raw("/fhir/resolve", json_data=body), include_meta
+        )
 
     def resolve_batch(
         self,
@@ -254,6 +277,8 @@ class Fhir:
         recommendations_limit: int = 5,
         include_quality: bool = False,
         on_unmapped: str | None = None,
+        vocab_release: str | None = None,
+        include_meta: bool = False,
     ) -> FhirBatchResult:
         """Batch-resolve up to 100 FHIR Codings.
 
@@ -270,6 +295,8 @@ class Fhir:
             include_recommendations: Include Phoebe recommendations
             recommendations_limit: Max recommendations per item (1-20)
             include_quality: Include mapping quality signal
+            vocab_release: Release alias, YYYYMMDD date or FHIR ID for this request
+            include_meta: Include served release information under meta
 
         Returns:
             Batch result with per-item results and a summary.
@@ -284,7 +311,11 @@ class Fhir:
             body["include_quality"] = True
         if on_unmapped is not None:
             body["on_unmapped"] = on_unmapped
-        return self._request.post("/fhir/resolve/batch", json_data=body)
+        if vocab_release is not None:
+            body["vocab_release"] = vocab_release
+        return _result(
+            self._request.post_raw("/fhir/resolve/batch", json_data=body), include_meta
+        )
 
     def resolve_codeable_concept(
         self,
@@ -296,6 +327,8 @@ class Fhir:
         recommendations_limit: int = 5,
         include_quality: bool = False,
         on_unmapped: str | None = None,
+        vocab_release: str | None = None,
+        include_meta: bool = False,
     ) -> FhirCodeableConceptResult:
         """Resolve a FHIR CodeableConcept with vocabulary preference.
 
@@ -317,6 +350,8 @@ class Fhir:
             include_recommendations: Include Phoebe recommendations
             recommendations_limit: Max recommendations (1-20)
             include_quality: Include mapping quality signal
+            vocab_release: Release alias, YYYYMMDD date or FHIR ID for this request
+            include_meta: Include served release information under meta
 
         Returns:
             Result with ``best_match``, ``alternatives``, and
@@ -336,7 +371,12 @@ class Fhir:
             body["include_quality"] = True
         if on_unmapped is not None:
             body["on_unmapped"] = on_unmapped
-        return self._request.post("/fhir/resolve/codeable-concept", json_data=body)
+        if vocab_release is not None:
+            body["vocab_release"] = vocab_release
+        return _result(
+            self._request.post_raw("/fhir/resolve/codeable-concept", json_data=body),
+            include_meta,
+        )
 
 
 class AsyncFhir:
@@ -355,12 +395,15 @@ class AsyncFhir:
         code: str | None = None,
         display: str | None = None,
         coding: CodingInput | None = None,
+        version: str | None = None,
         vocabulary_id: str | None = None,
         resource_type: str | None = None,
         include_recommendations: bool = False,
         recommendations_limit: int = 5,
         include_quality: bool = False,
         on_unmapped: str | None = None,
+        vocab_release: str | None = None,
+        include_meta: bool = False,
     ) -> FhirResolveResult:
         """Resolve a single FHIR Coding to an OMOP standard concept.
 
@@ -380,7 +423,15 @@ class AsyncFhir:
             include_quality=include_quality,
             on_unmapped=on_unmapped,
         )
-        return await self._request.post("/fhir/resolve", json_data=body)
+        if version is None and coding is not None:
+            version = _coding_to_dict(coding).get("version")
+        if version is not None:
+            body["version"] = version
+        if vocab_release is not None:
+            body["vocab_release"] = vocab_release
+        return _result(
+            await self._request.post_raw("/fhir/resolve", json_data=body), include_meta
+        )
 
     async def resolve_batch(
         self,
@@ -391,6 +442,8 @@ class AsyncFhir:
         recommendations_limit: int = 5,
         include_quality: bool = False,
         on_unmapped: str | None = None,
+        vocab_release: str | None = None,
+        include_meta: bool = False,
     ) -> FhirBatchResult:
         """Batch-resolve up to 100 FHIR Codings.
 
@@ -406,7 +459,12 @@ class AsyncFhir:
             body["include_quality"] = True
         if on_unmapped is not None:
             body["on_unmapped"] = on_unmapped
-        return await self._request.post("/fhir/resolve/batch", json_data=body)
+        if vocab_release is not None:
+            body["vocab_release"] = vocab_release
+        return _result(
+            await self._request.post_raw("/fhir/resolve/batch", json_data=body),
+            include_meta,
+        )
 
     async def resolve_codeable_concept(
         self,
@@ -418,6 +476,8 @@ class AsyncFhir:
         recommendations_limit: int = 5,
         include_quality: bool = False,
         on_unmapped: str | None = None,
+        vocab_release: str | None = None,
+        include_meta: bool = False,
     ) -> FhirCodeableConceptResult:
         """Resolve a FHIR CodeableConcept with vocabulary preference.
 
@@ -437,6 +497,11 @@ class AsyncFhir:
             body["include_quality"] = True
         if on_unmapped is not None:
             body["on_unmapped"] = on_unmapped
-        return await self._request.post(
-            "/fhir/resolve/codeable-concept", json_data=body
+        if vocab_release is not None:
+            body["vocab_release"] = vocab_release
+        return _result(
+            await self._request.post_raw(
+                "/fhir/resolve/codeable-concept", json_data=body
+            ),
+            include_meta,
         )

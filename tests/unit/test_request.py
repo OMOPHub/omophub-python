@@ -113,8 +113,11 @@ class TestSyncRequest:
 
             request_handler.get("/test")
 
-            assert "X-Vocab-Version" in route.calls[0].request.headers
-            assert route.calls[0].request.headers["X-Vocab-Version"] == "2024.2"
+            assert "X-Vocab-Release" in route.calls[0].request.headers
+            assert route.calls[0].request.headers["X-Vocab-Release"] == "2024.2"
+
+            request_handler.get("/test", params={"vocab_release": "2026.2"})
+            assert "X-Vocab-Release" not in route.calls[-1].request.headers
 
     def test_request_id_extraction(self, request_handler: Request) -> None:
         """Test request ID is extracted from headers on error."""
@@ -510,7 +513,10 @@ class TestAsyncRequest:
 
             await request_handler.get("/test")
 
-            assert route.calls[0].request.headers["X-Vocab-Version"] == "2025.1"
+            assert route.calls[0].request.headers["X-Vocab-Release"] == "2025.1"
+
+            await request_handler.get("/test", params={"vocab_release": "2026.2"})
+            assert "X-Vocab-Release" not in route.calls[-1].request.headers
 
     @pytest.mark.asyncio
     async def test_async_error_parsing(self, request_handler: AsyncRequest) -> None:

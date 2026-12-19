@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
-from typing import Any, Protocol, TypedDict, runtime_checkable
+from typing import TYPE_CHECKING, Any, Protocol, TypedDict, runtime_checkable
 
 from typing_extensions import NotRequired
+
+if TYPE_CHECKING:
+    from .common import ResponseMeta
 
 
 class ResolvedConcept(TypedDict):
@@ -61,6 +64,7 @@ class FhirResolution(TypedDict):
 class FhirResolveResult(TypedDict):
     """Response from ``POST /v1/fhir/resolve``."""
 
+    meta: NotRequired[ResponseMeta]
     input: dict[str, Any]
     resolution: FhirResolution
 
@@ -76,6 +80,7 @@ class FhirBatchSummary(TypedDict):
 class FhirBatchResult(TypedDict):
     """Response from ``POST /v1/fhir/resolve/batch``."""
 
+    meta: NotRequired[ResponseMeta]
     results: list[dict[str, Any]]
     summary: FhirBatchSummary
 
@@ -83,6 +88,7 @@ class FhirBatchResult(TypedDict):
 class FhirCodeableConceptResult(TypedDict):
     """Response from ``POST /v1/fhir/resolve/codeable-concept``."""
 
+    meta: NotRequired[ResponseMeta]
     input: dict[str, Any]
     best_match: FhirResolveResult | None
     alternatives: list[FhirResolveResult]
