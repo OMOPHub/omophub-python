@@ -99,8 +99,8 @@ class Request(Generic[T]):
         headers = {"Authorization": f"Bearer {self._api_key}"}
         if (
             self._vocab_version
-            and (params or {}).get("vocab_release") is None
-            and (body or {}).get("vocab_release") is None
+            and not (params or {}).get("vocab_release")
+            and not (body or {}).get("vocab_release")
         ):
             headers["X-Vocab-Release"] = self._vocab_version
         return headers
@@ -231,8 +231,8 @@ class AsyncRequest(Generic[T]):
         headers = {"Authorization": f"Bearer {self._api_key}"}
         if (
             self._vocab_version
-            and (params or {}).get("vocab_release") is None
-            and (body or {}).get("vocab_release") is None
+            and not (params or {}).get("vocab_release")
+            and not (body or {}).get("vocab_release")
         ):
             headers["X-Vocab-Release"] = self._vocab_version
         return headers

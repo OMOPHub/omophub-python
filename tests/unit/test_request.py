@@ -118,6 +118,14 @@ class TestSyncRequest:
 
             request_handler.get("/test", params={"vocab_release": "2026.2"})
             assert "X-Vocab-Release" not in route.calls[-1].request.headers
+            assert route.calls[-1].request.url.params["vocab_release"] == "2026.2"
+            post = respx.post("https://api.example.com/v1/fhir/resolve").mock(
+                return_value=Response(200, json={"success": True, "data": {}})
+            )
+            request_handler.post_raw(
+                "/fhir/resolve", json_data={"vocab_release": "20240830"}
+            )
+            assert "X-Vocab-Release" not in post.calls.last.request.headers
 
     def test_request_id_extraction(self, request_handler: Request) -> None:
         """Test request ID is extracted from headers on error."""
@@ -517,6 +525,14 @@ class TestAsyncRequest:
 
             await request_handler.get("/test", params={"vocab_release": "2026.2"})
             assert "X-Vocab-Release" not in route.calls[-1].request.headers
+            assert route.calls[-1].request.url.params["vocab_release"] == "2026.2"
+            post = respx.post("https://api.example.com/v1/fhir/resolve").mock(
+                return_value=Response(200, json={"success": True, "data": {}})
+            )
+            await request_handler.post_raw(
+                "/fhir/resolve", json_data={"vocab_release": "20240830"}
+            )
+            assert "X-Vocab-Release" not in post.calls.last.request.headers
 
     @pytest.mark.asyncio
     async def test_async_error_parsing(self, request_handler: AsyncRequest) -> None:

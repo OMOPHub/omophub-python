@@ -74,9 +74,7 @@ def get_fhirpy_client(
     return SyncFHIRClient(
         url=get_fhir_server_url(version),
         authorization=f"Bearer {api_key}",
-        extra_headers={"X-Vocab-Release": vocab_release}
-        if vocab_release is not None
-        else None,
+        extra_headers={"X-Vocab-Release": vocab_release} if vocab_release else None,
     )
 
 
@@ -99,9 +97,7 @@ def get_async_fhirpy_client(
     return AsyncFHIRClient(
         url=get_fhir_server_url(version),
         authorization=f"Bearer {api_key}",
-        extra_headers={"X-Vocab-Release": vocab_release}
-        if vocab_release is not None
-        else None,
+        extra_headers={"X-Vocab-Release": vocab_release} if vocab_release else None,
     )
 
 

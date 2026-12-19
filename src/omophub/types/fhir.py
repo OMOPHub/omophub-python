@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Protocol, TypedDict, runtime_checkable
+from typing import Any, Protocol, TypedDict, runtime_checkable
 
 from typing_extensions import NotRequired
 
-if TYPE_CHECKING:
-    from .common import ResponseMeta
+from .common import ResponseMeta  # noqa: TC001 - used by get_type_hints at runtime
 
 
 class ResolvedConcept(TypedDict):

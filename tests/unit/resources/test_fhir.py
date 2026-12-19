@@ -1066,3 +1066,11 @@ async def test_release_and_source_version(
         body = json.loads(route.calls.last.request.content)
         assert body["vocab_release"] == "20240830"
         assert (body[field][0] if field else body)["version"] == coding["version"]
+
+        if method == "resolve":
+            call = getattr(fhir, method)(
+                **options, system="http://snomed.info/sct", code="123"
+            )
+            if asynchronous:
+                await call
+            assert "version" not in json.loads(route.calls.last.request.content)

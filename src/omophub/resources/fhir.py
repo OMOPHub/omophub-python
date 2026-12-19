@@ -258,11 +258,11 @@ class Fhir:
             include_quality=include_quality,
             on_unmapped=on_unmapped,
         )
-        if version is None and coding is not None:
+        if version is None and coding is not None and system is None and code is None:
             version = _coding_to_dict(coding).get("version")
         if version is not None:
             body["version"] = version
-        if vocab_release is not None:
+        if vocab_release:
             body["vocab_release"] = vocab_release
         return _result(
             self._request.post_raw("/fhir/resolve", json_data=body), include_meta
@@ -282,11 +282,12 @@ class Fhir:
     ) -> FhirBatchResult:
         """Batch-resolve up to 100 FHIR Codings.
 
-        Failed items are reported inline without failing the batch.
+        Unresolved items are reported inline. An incompatible Coding.version
+        can reject the entire batch.
 
         Args:
             codings: List of Coding-like inputs. Each item may be a plain
-                     dict with ``system`` / ``code`` / ``display`` /
+                     dict with ``system`` / ``code`` / ``version`` / ``display`` /
                      ``vocabulary_id`` keys, an
                      :class:`~omophub.types.fhir.Coding` TypedDict, or any
                      object exposing ``.system`` / ``.code`` attributes
@@ -311,7 +312,7 @@ class Fhir:
             body["include_quality"] = True
         if on_unmapped is not None:
             body["on_unmapped"] = on_unmapped
-        if vocab_release is not None:
+        if vocab_release:
             body["vocab_release"] = vocab_release
         return _result(
             self._request.post_raw("/fhir/resolve/batch", json_data=body), include_meta
@@ -371,7 +372,7 @@ class Fhir:
             body["include_quality"] = True
         if on_unmapped is not None:
             body["on_unmapped"] = on_unmapped
-        if vocab_release is not None:
+        if vocab_release:
             body["vocab_release"] = vocab_release
         return _result(
             self._request.post_raw("/fhir/resolve/codeable-concept", json_data=body),
@@ -423,11 +424,11 @@ class AsyncFhir:
             include_quality=include_quality,
             on_unmapped=on_unmapped,
         )
-        if version is None and coding is not None:
+        if version is None and coding is not None and system is None and code is None:
             version = _coding_to_dict(coding).get("version")
         if version is not None:
             body["version"] = version
-        if vocab_release is not None:
+        if vocab_release:
             body["vocab_release"] = vocab_release
         return _result(
             await self._request.post_raw("/fhir/resolve", json_data=body), include_meta
@@ -459,7 +460,7 @@ class AsyncFhir:
             body["include_quality"] = True
         if on_unmapped is not None:
             body["on_unmapped"] = on_unmapped
-        if vocab_release is not None:
+        if vocab_release:
             body["vocab_release"] = vocab_release
         return _result(
             await self._request.post_raw("/fhir/resolve/batch", json_data=body),
@@ -497,7 +498,7 @@ class AsyncFhir:
             body["include_quality"] = True
         if on_unmapped is not None:
             body["on_unmapped"] = on_unmapped
-        if vocab_release is not None:
+        if vocab_release:
             body["vocab_release"] = vocab_release
         return _result(
             await self._request.post_raw(
