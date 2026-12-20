@@ -210,8 +210,10 @@ For raw `CodeSystem/$lookup` responses, find `display` by name and read
 `invalid-reason`, read `valueString` with `valueCode` as a fallback for older
 servers. For `valid-start-date` and `valid-end-date`, read `valueDateTime`
 with `valueDate` as a fallback. For unified OMOP lookups, use the top-level
-`code`, `display` and `version` parameters. The optional clinical profile can
-omit duplicate properties and nested versions. Request `property=*` for full
+`code`, `display` and `version` parameters. Server operators can enable
+`FHIR_OMOP_LOOKUP_PROFILE=clinical` at startup. Clients cannot select this
+profile. On that server an unfiltered response can omit `concept-id`,
+`concept-name` and nested coding versions. Request `property=*` for full
 detail.
 
 For raw FHIR responses, the SDK exports two helpers.

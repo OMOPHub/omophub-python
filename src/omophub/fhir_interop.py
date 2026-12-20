@@ -139,9 +139,13 @@ def fhir_concept_map_reference(match: dict[str, Any]) -> dict[str, str] | None:
     if len(refs) != 1:
         return None
     ref = refs[0].get("valueUri", refs[0].get("valueCanonical"))
-    if not isinstance(ref, str) or not re.fullmatch(r"[^|\s]+(?:\|[^|\s]+)?", ref):
+    if not isinstance(ref, str):
         return None
-    url, _, version = ref.partition("|")
+    parsed = re.fullmatch(r"([^|#\s]+)(?:\|([^|#\s]+))?(#[^|#\s]+)?", ref)
+    if not parsed:
+        return None
+    base, version, fragment = parsed.groups()
+    url = base + (fragment or "")
     return {"url": url, "version": version} if version else {"url": url}
 
 
