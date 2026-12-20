@@ -7,9 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-20
+
 ### Fixed
 
-- Sync and async resource methods require boolean flag values. Pass Python `False` instead of the string `"false"`. For optional flags such as `Search.similar(exclude_self=None)` and `Mappings.get(include_invalid=None)`, `None` still omits the field.
+- Sync and async resource methods require boolean flag values. Pass Python `False` instead of the string `"false"`. For optional flags such as `exclude_self` in `Search.similar` and `include_invalid` in `Mappings.get`, `None` still omits the field.
 - Semantic search and its iterators now type `standard_concept="N"` for non-standard concepts.
 
 ### Added
@@ -388,7 +390,8 @@ and are not shipped in the wheel/sdist.
 - Full type hints and PEP 561 compliance
 - HTTP/2 support via httpx
 
-[Unreleased]: https://github.com/OMOPHub/omophub-python/compare/v1.11.0...HEAD
+[Unreleased]: https://github.com/OMOPHub/omophub-python/compare/v1.12.0...HEAD
+[1.12.0]: https://github.com/OMOPHub/omophub-python/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/OMOPHub/omophub-python/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/omopHub/omophub-python/compare/v1.9.2...v1.10.0
 [1.9.2]: https://github.com/omopHub/omophub-python/compare/v1.9.1...v1.9.2
