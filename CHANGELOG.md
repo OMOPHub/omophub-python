@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Sync and async resource methods reject non-boolean flag values before making requests. Pass Python `False` instead of the string `"false"`.
+- Sync and async resource methods require boolean flag values. Pass Python `False` instead of the string `"false"`. For optional flags such as `Search.similar(exclude_self=None)` and `Mappings.get(include_invalid=None)`, `None` still omits the field.
 - Semantic search and its iterators now type `standard_concept="N"` for non-standard concepts.
 
 ### Added

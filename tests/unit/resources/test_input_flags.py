@@ -3,9 +3,13 @@ from unittest.mock import AsyncMock, Mock
 import pytest
 
 from omophub.resources.concepts import Concepts
+from omophub.resources.domains import AsyncDomains, Domains
 from omophub.resources.fhir import AsyncFhir, Fhir
-from omophub.resources.mappings import AsyncMappings
+from omophub.resources.hierarchy import AsyncHierarchy, Hierarchy
+from omophub.resources.mappings import AsyncMappings, Mappings
+from omophub.resources.relationships import AsyncRelationships, Relationships
 from omophub.resources.search import AsyncSearch, Search
+from omophub.resources.vocabularies import AsyncVocabularies, Vocabularies
 
 CODING = {"system": "http://loinc.org", "code": "001"}
 
@@ -84,3 +88,54 @@ async def test_async_mapping_pages_validate_and_forward_include_invalid():
     rows = [row async for row in mappings.get_iter(123, include_invalid=False)]
     assert rows == [{"concept_id": 456}]
     assert request.get_raw.call_args.kwargs["params"]["include_invalid"] == "false"
+
+
+@pytest.mark.parametrize("bad", ["false", None])
+@pytest.mark.parametrize(
+    "sync_resource, async_resource, method, args, flag",
+    [
+        (Domains, AsyncDomains, "list", (), "include_stats"),
+        (Domains, AsyncDomains, "concepts", ("Condition",), "standard_only"),
+        (Domains, AsyncDomains, "concepts", ("Condition",), "include_invalid"),
+        (Hierarchy, AsyncHierarchy, "get", (123,), "include_invalid"),
+        *[
+            (Hierarchy, AsyncHierarchy, direction, (123,), flag)
+            for direction in ("ancestors", "descendants")
+            for flag in ("include_invalid", "include_distance", "include_paths")
+        ],
+        *[
+            (Relationships, AsyncRelationships, "get", (123,), flag)
+            for flag in ("standard_only", "include_invalid", "include_reverse")
+        ],
+        (Vocabularies, AsyncVocabularies, "list", (), "include_stats"),
+        (Vocabularies, AsyncVocabularies, "list", (), "include_inactive"),
+        *[
+            (Vocabularies, AsyncVocabularies, "concepts", ("SNOMED",), flag)
+            for flag in ("include_invalid", "include_relationships", "include_synonyms")
+        ],
+    ],
+)
+async def test_resource_flags_rejected_before_dispatch(
+    sync_resource, async_resource, method, args, flag, bad
+):
+    request = Mock()
+    async_request = AsyncMock()
+    with pytest.raises(TypeError, match=flag):
+        getattr(sync_resource(request), method)(*args, **{flag: bad})
+    with pytest.raises(TypeError, match=flag):
+        await getattr(async_resource(async_request), method)(*args, **{flag: bad})
+    assert not request.mock_calls
+    assert not async_request.mock_calls
+
+
+async def test_none_omits_optional_similarity_and_mapping_flags():
+    request = Mock()
+    async_request = AsyncMock()
+    request.post_raw.return_value = async_request.post_raw.return_value = {"data": {}}
+    Search(request).similar(concept_id=123, exclude_self=None)
+    await AsyncSearch(async_request).similar(concept_id=123, exclude_self=None)
+    Mappings(request).get(123, include_invalid=None)
+    await AsyncMappings(async_request).get(123, include_invalid=None)
+    for client in (request, async_request):
+        assert "exclude_self" not in client.post_raw.call_args.kwargs["json_data"]
+        assert "include_invalid" not in client.get.call_args.kwargs["params"]
