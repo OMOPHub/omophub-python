@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from .._validation import require_flags
+
 if TYPE_CHECKING:
     from .._request import AsyncRequest, Request
 
@@ -42,6 +44,7 @@ class Hierarchy:
             For flat format: ancestors, descendants arrays with level/total counts
             For graph format: nodes and edges arrays for visualization
         """
+        require_flags(include_invalid=include_invalid)
         params: dict[str, Any] = {
             "format": format,
             "max_levels": min(max_levels, 20),
@@ -88,6 +91,11 @@ class Hierarchy:
         Returns:
             Ancestors with hierarchy_summary and pagination metadata
         """
+        require_flags(
+            include_paths=include_paths,
+            include_distance=include_distance,
+            include_invalid=include_invalid,
+        )
         params: dict[str, Any] = {"page": page, "page_size": page_size}
         if vocabulary_ids:
             params["vocabulary_ids"] = ",".join(vocabulary_ids)
@@ -135,6 +143,11 @@ class Hierarchy:
         Returns:
             Descendants with hierarchy_summary and pagination metadata
         """
+        require_flags(
+            include_distance=include_distance,
+            include_paths=include_paths,
+            include_invalid=include_invalid,
+        )
         params: dict[str, Any] = {
             "max_levels": min(max_levels, 20),
             "page": page,
@@ -175,6 +188,7 @@ class AsyncHierarchy:
         include_invalid: bool = False,
     ) -> dict[str, Any]:
         """Get complete concept hierarchy (ancestors and descendants)."""
+        require_flags(include_invalid=include_invalid)
         params: dict[str, Any] = {
             "format": format,
             "max_levels": min(max_levels, 20),
@@ -208,6 +222,11 @@ class AsyncHierarchy:
         page_size: int = 100,
     ) -> dict[str, Any]:
         """Get concept ancestors."""
+        require_flags(
+            include_paths=include_paths,
+            include_distance=include_distance,
+            include_invalid=include_invalid,
+        )
         params: dict[str, Any] = {"page": page, "page_size": page_size}
         if vocabulary_ids:
             params["vocabulary_ids"] = ",".join(vocabulary_ids)
@@ -241,6 +260,11 @@ class AsyncHierarchy:
         page_size: int = 100,
     ) -> dict[str, Any]:
         """Get concept descendants."""
+        require_flags(
+            include_distance=include_distance,
+            include_paths=include_paths,
+            include_invalid=include_invalid,
+        )
         params: dict[str, Any] = {
             "max_levels": min(max_levels, 20),
             "page": page,

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from .._validation import require_flags
+
 if TYPE_CHECKING:
     from .._request import AsyncRequest, Request
 
@@ -43,6 +45,11 @@ class Relationships:
         Returns:
             Relationships with pagination metadata
         """
+        require_flags(
+            standard_only=standard_only,
+            include_invalid=include_invalid,
+            include_reverse=include_reverse,
+        )
         params: dict[str, Any] = {"page": page, "page_size": page_size}
         if relationship_ids:
             params["relationship_ids"] = ",".join(relationship_ids)
@@ -113,6 +120,11 @@ class AsyncRelationships:
         Returns:
             Relationships with pagination metadata
         """
+        require_flags(
+            standard_only=standard_only,
+            include_invalid=include_invalid,
+            include_reverse=include_reverse,
+        )
         params: dict[str, Any] = {"page": page, "page_size": page_size}
         if relationship_ids:
             params["relationship_ids"] = ",".join(relationship_ids)

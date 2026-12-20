@@ -5,6 +5,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any, TypedDict
 from urllib.parse import quote
 
+from .._validation import require_flags
+
 if TYPE_CHECKING:
     from .._request import AsyncRequest, Request
     from ..types.concept import BatchConceptResult, Concept
@@ -89,6 +91,11 @@ class Concepts:
         Returns:
             The concept data
         """
+        require_flags(
+            include_relationships=include_relationships,
+            include_synonyms=include_synonyms,
+            include_hierarchy=include_hierarchy,
+        )
         params: dict[str, Any] = {}
         if include_relationships:
             params["include_relationships"] = "true"
@@ -124,6 +131,11 @@ class Concepts:
         Returns:
             The concept data with optional relationships and synonyms
         """
+        require_flags(
+            include_relationships=include_relationships,
+            include_synonyms=include_synonyms,
+            include_hierarchy=include_hierarchy,
+        )
         params: dict[str, Any] = {}
         if include_relationships:
             params["include_relationships"] = "true"
@@ -162,6 +174,12 @@ class Concepts:
         Returns:
             Batch result with concepts and any failures
         """
+        require_flags(
+            include_relationships=include_relationships,
+            include_synonyms=include_synonyms,
+            include_mappings=include_mappings,
+            standard_only=standard_only,
+        )
         body: dict[str, Any] = {"concept_ids": concept_ids}
         if include_relationships:
             body["include_relationships"] = True
@@ -267,6 +285,11 @@ class Concepts:
         Returns:
             Relationships data
         """
+        require_flags(
+            include_invalid=include_invalid,
+            standard_only=standard_only,
+            include_reverse=include_reverse,
+        )
         params: dict[str, Any] = {}
         if relationship_ids:
             params["relationship_ids"] = (
@@ -322,6 +345,7 @@ class Concepts:
         Returns:
             Recommendations grouped by source concept ID with pagination metadata
         """
+        require_flags(standard_only=standard_only, include_invalid=include_invalid)
         body: dict[str, Any] = {"concept_ids": concept_ids}
         if relationship_types:
             body["relationship_types"] = relationship_types
@@ -364,6 +388,11 @@ class AsyncConcepts:
         Returns:
             The concept data
         """
+        require_flags(
+            include_relationships=include_relationships,
+            include_synonyms=include_synonyms,
+            include_hierarchy=include_hierarchy,
+        )
         params: dict[str, Any] = {}
         if include_relationships:
             params["include_relationships"] = "true"
@@ -399,6 +428,11 @@ class AsyncConcepts:
         Returns:
             The concept data with optional relationships and synonyms
         """
+        require_flags(
+            include_relationships=include_relationships,
+            include_synonyms=include_synonyms,
+            include_hierarchy=include_hierarchy,
+        )
         params: dict[str, Any] = {}
         if include_relationships:
             params["include_relationships"] = "true"
@@ -425,6 +459,12 @@ class AsyncConcepts:
         standard_only: bool = True,
     ) -> BatchConceptResult:
         """Get multiple concepts by IDs (max 100)."""
+        require_flags(
+            include_relationships=include_relationships,
+            include_synonyms=include_synonyms,
+            include_mappings=include_mappings,
+            standard_only=standard_only,
+        )
         body: dict[str, Any] = {"concept_ids": concept_ids}
         if include_relationships:
             body["include_relationships"] = True
@@ -516,6 +556,11 @@ class AsyncConcepts:
         vocab_release: str | None = None,
     ) -> dict[str, Any]:
         """Get concept relationships."""
+        require_flags(
+            include_invalid=include_invalid,
+            standard_only=standard_only,
+            include_reverse=include_reverse,
+        )
         params: dict[str, Any] = {}
         if relationship_ids:
             params["relationship_ids"] = (
@@ -573,6 +618,7 @@ class AsyncConcepts:
         Returns:
             Recommendations grouped by source concept ID with pagination metadata
         """
+        require_flags(standard_only=standard_only, include_invalid=include_invalid)
         body: dict[str, Any] = {"concept_ids": concept_ids}
         if relationship_types:
             body["relationship_types"] = relationship_types

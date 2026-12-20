@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from .._pagination import paginate_async, paginate_sync
+from .._validation import require_flags
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Iterator
@@ -74,6 +75,7 @@ class Mappings:
                 else relationship_ids
             )
         if include_invalid is not None:
+            require_flags(include_invalid=include_invalid)
             params["include_invalid"] = "true" if include_invalid else "false"
         if vocab_release:
             params["vocab_release"] = vocab_release
@@ -133,6 +135,7 @@ class Mappings:
                     else relationship_ids
                 )
             if include_invalid is not None:
+                require_flags(include_invalid=include_invalid)
                 params["include_invalid"] = "true" if include_invalid else "false"
             if vocab_release:
                 params["vocab_release"] = vocab_release
@@ -181,6 +184,7 @@ class Mappings:
             ValueError: If neither or both source_concepts and source_codes are provided
         """
         # Validate: exactly one of source_concepts or source_codes required
+        require_flags(include_invalid=include_invalid)
         has_concepts = source_concepts is not None and len(source_concepts) > 0
         has_codes = source_codes is not None and len(source_codes) > 0
 
@@ -271,6 +275,7 @@ class AsyncMappings:
                 else relationship_ids
             )
         if include_invalid is not None:
+            require_flags(include_invalid=include_invalid)
             params["include_invalid"] = "true" if include_invalid else "false"
         if vocab_release:
             params["vocab_release"] = vocab_release
@@ -330,6 +335,7 @@ class AsyncMappings:
                     else relationship_ids
                 )
             if include_invalid is not None:
+                require_flags(include_invalid=include_invalid)
                 params["include_invalid"] = "true" if include_invalid else "false"
             if vocab_release:
                 params["vocab_release"] = vocab_release
@@ -379,6 +385,7 @@ class AsyncMappings:
             ValueError: If neither or both source_concepts and source_codes are provided
         """
         # Validate: exactly one of source_concepts or source_codes required
+        require_flags(include_invalid=include_invalid)
         has_concepts = source_concepts is not None and len(source_concepts) > 0
         has_codes = source_codes is not None and len(source_codes) > 0
 
