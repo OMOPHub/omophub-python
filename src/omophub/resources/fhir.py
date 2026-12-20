@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from .._validation import require_flags
+
 if TYPE_CHECKING:
     from .._request import AsyncRequest, Request
     from ..types.fhir import (
@@ -82,6 +84,8 @@ def _coding_to_dict(coding_input: object) -> dict[str, Any]:
             and getattr(coding_input, "userSelected", None) is not None
         ):
             src["user_selected"] = getattr(coding_input, "userSelected", None)
+    if src.get("user_selected") is not None:
+        require_flags(user_selected=src["user_selected"])
     return {k: v for k, v in src.items() if v is not None}
 
 
@@ -248,6 +252,11 @@ class Fhir:
             Resolution result with source concept, standard concept,
             target CDM table, and optional enrichments.
         """
+        require_flags(
+            include_recommendations=include_recommendations,
+            include_quality=include_quality,
+            include_meta=include_meta,
+        )
         resolved_system, resolved_code, resolved_display = _resolve_coding_kwargs(
             coding, system, code, display
         )
@@ -308,6 +317,11 @@ class Fhir:
         Returns:
             Batch result with per-item results and a summary.
         """
+        require_flags(
+            include_recommendations=include_recommendations,
+            include_quality=include_quality,
+            include_meta=include_meta,
+        )
         body: dict[str, Any] = {"codings": [_coding_to_dict(c) for c in codings]}
         if resource_type is not None:
             body["resource_type"] = resource_type
@@ -368,6 +382,11 @@ class Fhir:
             Result with ``best_match``, ``alternatives``, and
             ``unresolved`` lists.
         """
+        require_flags(
+            include_recommendations=include_recommendations,
+            include_quality=include_quality,
+            include_meta=include_meta,
+        )
         codings_list, extracted_text = _normalize_codeable_concept_input(coding)
         final_text = text if text is not None else extracted_text
         body: dict[str, Any] = {"coding": [_coding_to_dict(c) for c in codings_list]}
@@ -425,6 +444,11 @@ class AsyncFhir:
 
         See :meth:`Fhir.resolve` for full documentation.
         """
+        require_flags(
+            include_recommendations=include_recommendations,
+            include_quality=include_quality,
+            include_meta=include_meta,
+        )
         resolved_system, resolved_code, resolved_display = _resolve_coding_kwargs(
             coding, system, code, display
         )
@@ -467,6 +491,11 @@ class AsyncFhir:
 
         See :meth:`Fhir.resolve_batch` for full documentation.
         """
+        require_flags(
+            include_recommendations=include_recommendations,
+            include_quality=include_quality,
+            include_meta=include_meta,
+        )
         body: dict[str, Any] = {"codings": [_coding_to_dict(c) for c in codings]}
         if resource_type is not None:
             body["resource_type"] = resource_type
@@ -505,6 +534,11 @@ class AsyncFhir:
 
         See :meth:`Fhir.resolve_codeable_concept` for full documentation.
         """
+        require_flags(
+            include_recommendations=include_recommendations,
+            include_quality=include_quality,
+            include_meta=include_meta,
+        )
         codings_list, extracted_text = _normalize_codeable_concept_input(coding)
         final_text = text if text is not None else extracted_text
         body: dict[str, Any] = {"coding": [_coding_to_dict(c) for c in codings_list]}

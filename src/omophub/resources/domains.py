@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from .._validation import require_flags
+
 if TYPE_CHECKING:
     import builtins
 
@@ -29,6 +31,7 @@ class Domains:
         Returns:
             Domain list
         """
+        require_flags(include_stats=include_stats)
         params: dict[str, Any] = {}
         if include_stats:
             params["include_stats"] = "true"
@@ -58,6 +61,7 @@ class Domains:
         Returns:
             Paginated concepts
         """
+        require_flags(standard_only=standard_only, include_invalid=include_invalid)
         params: dict[str, Any] = {"page": page, "page_size": page_size}
         if vocabulary_ids:
             params["vocabulary_ids"] = ",".join(vocabulary_ids)
@@ -88,6 +92,7 @@ class AsyncDomains:
         Returns:
             Domain list
         """
+        require_flags(include_stats=include_stats)
         params: dict[str, Any] = {}
         if include_stats:
             params["include_stats"] = "true"
@@ -117,6 +122,7 @@ class AsyncDomains:
         Returns:
             Paginated concepts
         """
+        require_flags(standard_only=standard_only, include_invalid=include_invalid)
         params: dict[str, Any] = {"page": page, "page_size": page_size}
         if vocabulary_ids:
             params["vocabulary_ids"] = ",".join(vocabulary_ids)

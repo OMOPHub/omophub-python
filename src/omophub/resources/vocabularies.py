@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from .._validation import require_flags
+
 if TYPE_CHECKING:
     from .._request import AsyncRequest, Request
     from ..types.vocabulary import Vocabulary, VocabularyStats
@@ -38,6 +40,7 @@ class Vocabularies:
         Returns:
             Paginated vocabulary list
         """
+        require_flags(include_stats=include_stats, include_inactive=include_inactive)
         params: dict[str, Any] = {
             "sort_by": sort_by,
             "sort_order": sort_order,
@@ -136,6 +139,11 @@ class Vocabularies:
         Returns:
             Paginated concepts
         """
+        require_flags(
+            include_invalid=include_invalid,
+            include_relationships=include_relationships,
+            include_synonyms=include_synonyms,
+        )
         params: dict[str, Any] = {
             "page": page,
             "page_size": page_size,
@@ -174,6 +182,7 @@ class AsyncVocabularies:
         page_size: int = 20,
     ) -> dict[str, Any]:
         """List all vocabularies."""
+        require_flags(include_stats=include_stats, include_inactive=include_inactive)
         params: dict[str, Any] = {
             "sort_by": sort_by,
             "sort_order": sort_order,
@@ -224,6 +233,11 @@ class AsyncVocabularies:
         page_size: int = 20,
     ) -> dict[str, Any]:
         """Get concepts in a vocabulary."""
+        require_flags(
+            include_invalid=include_invalid,
+            include_relationships=include_relationships,
+            include_synonyms=include_synonyms,
+        )
         params: dict[str, Any] = {
             "page": page,
             "page_size": page_size,

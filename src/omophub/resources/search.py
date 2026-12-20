@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Any, Literal, TypedDict
 
 from .._exceptions import ResponseError
 from .._pagination import DEFAULT_PAGE_SIZE, paginate_async, paginate_sync
+from .._validation import require_flags
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Iterator
@@ -161,6 +162,11 @@ class Search:
         Returns:
             Search results with pagination
         """
+        require_flags(
+            include_synonyms=include_synonyms,
+            include_invalid=include_invalid,
+            exact_match=exact_match,
+        )
         params: dict[str, Any] = {
             "query": query,
             "page": page,
@@ -224,6 +230,12 @@ class Search:
         Yields:
             Individual concepts from all pages
         """
+
+        require_flags(
+            include_synonyms=include_synonyms,
+            include_invalid=include_invalid,
+            exact_match=exact_match,
+        )
 
         def fetch_page(
             page: int, size: int
@@ -295,6 +307,10 @@ class Search:
         Returns:
             Search results with facets and metadata
         """
+        require_flags(
+            standard_concepts_only=standard_concepts_only,
+            include_invalid=include_invalid,
+        )
         body: dict[str, Any] = {"query": query}
         if vocabulary_ids:
             body["vocabulary_ids"] = vocabulary_ids
@@ -352,7 +368,7 @@ class Search:
         *,
         vocabulary_ids: list[str] | None = None,
         domain_ids: list[str] | None = None,
-        standard_concept: Literal["S", "C"] | None = None,
+        standard_concept: Literal["S", "C", "N"] | None = None,
         concept_class_id: str | None = None,
         threshold: float | None = None,
         page: int = 1,
@@ -364,7 +380,7 @@ class Search:
             query: Natural language search query
             vocabulary_ids: Filter by vocabulary IDs
             domain_ids: Filter by domain IDs
-            standard_concept: Filter by standard concept flag ('S' or 'C')
+            standard_concept: Filter by standard concept flag ('S', 'C', or 'N')
             concept_class_id: Filter by concept class
             threshold: Minimum similarity threshold (0.0-1.0, default 0.5)
             page: Page number (1-based)
@@ -393,7 +409,7 @@ class Search:
         *,
         vocabulary_ids: list[str] | None = None,
         domain_ids: list[str] | None = None,
-        standard_concept: Literal["S", "C"] | None = None,
+        standard_concept: Literal["S", "C", "N"] | None = None,
         concept_class_id: str | None = None,
         threshold: float | None = None,
         page_size: int = DEFAULT_PAGE_SIZE,
@@ -404,7 +420,7 @@ class Search:
             query: Natural language search query
             vocabulary_ids: Filter by vocabulary IDs
             domain_ids: Filter by domain IDs
-            standard_concept: Filter by standard concept flag ('S' or 'C')
+            standard_concept: Filter by standard concept flag ('S', 'C', or 'N')
             concept_class_id: Filter by concept class
             threshold: Minimum similarity threshold (0.0-1.0)
             page_size: Results per page
@@ -606,12 +622,16 @@ class Search:
         if standard_concept:
             body["standard_concept"] = standard_concept
         if include_invalid is not None:
+            require_flags(include_invalid=include_invalid)
             body["include_invalid"] = include_invalid
         if include_scores is not None:
+            require_flags(include_scores=include_scores)
             body["include_scores"] = include_scores
         if include_explanations is not None:
+            require_flags(include_explanations=include_explanations)
             body["include_explanations"] = include_explanations
         if exclude_self is not None:
+            require_flags(exclude_self=exclude_self)
             body["exclude_self"] = exclude_self
 
         return _with_pagination(
@@ -643,6 +663,11 @@ class AsyncSearch:
         sort_order: str | None = None,
     ) -> dict[str, Any]:
         """Basic concept search."""
+        require_flags(
+            include_synonyms=include_synonyms,
+            include_invalid=include_invalid,
+            exact_match=exact_match,
+        )
         params: dict[str, Any] = {
             "query": query,
             "page": page,
@@ -685,6 +710,10 @@ class AsyncSearch:
         page_size: int = 20,
     ) -> SearchResult:
         """Advanced concept search with facets."""
+        require_flags(
+            standard_concepts_only=standard_concepts_only,
+            include_invalid=include_invalid,
+        )
         body: dict[str, Any] = {"query": query}
         if vocabulary_ids:
             body["vocabulary_ids"] = vocabulary_ids
@@ -731,7 +760,7 @@ class AsyncSearch:
         *,
         vocabulary_ids: list[str] | None = None,
         domain_ids: list[str] | None = None,
-        standard_concept: Literal["S", "C"] | None = None,
+        standard_concept: Literal["S", "C", "N"] | None = None,
         concept_class_id: str | None = None,
         threshold: float | None = None,
         page: int = 1,
@@ -758,7 +787,7 @@ class AsyncSearch:
         *,
         vocabulary_ids: list[str] | None = None,
         domain_ids: list[str] | None = None,
-        standard_concept: Literal["S", "C"] | None = None,
+        standard_concept: Literal["S", "C", "N"] | None = None,
         concept_class_id: str | None = None,
         threshold: float | None = None,
         page_size: int = DEFAULT_PAGE_SIZE,
@@ -892,12 +921,16 @@ class AsyncSearch:
         if standard_concept:
             body["standard_concept"] = standard_concept
         if include_invalid is not None:
+            require_flags(include_invalid=include_invalid)
             body["include_invalid"] = include_invalid
         if include_scores is not None:
+            require_flags(include_scores=include_scores)
             body["include_scores"] = include_scores
         if include_explanations is not None:
+            require_flags(include_explanations=include_explanations)
             body["include_explanations"] = include_explanations
         if exclude_self is not None:
+            require_flags(exclude_self=exclude_self)
             body["exclude_self"] = exclude_self
 
         return _with_pagination(

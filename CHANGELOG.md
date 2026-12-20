@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Sync and async resource methods require boolean flag values. Pass Python `False` instead of the string `"false"`. For optional flags such as `Search.similar(exclude_self=None)` and `Mappings.get(include_invalid=None)`, `None` still omits the field.
+- Semantic search and its iterators now type `standard_concept="N"` for non-standard concepts.
+
 ### Added
 
 - Use `fhir_expansion_properties` to read properties from R4/R4B expansion extensions or R5 native fields, including repeated properties and typed values.
