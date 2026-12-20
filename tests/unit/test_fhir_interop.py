@@ -181,3 +181,58 @@ def test_raw_lookup_preserves_properties_and_display(
     assert parse_qs(url.query) == {key: [value] for key, value in params.items()}
     assert request.headers["X-Vocab-Release"] == "2024.2"
     assert result == payload
+
+
+def test_expansion_properties_preserve_repeated_typed_values() -> None:
+    from omophub import fhir_expansion_properties
+
+    def prop(**value: object) -> dict[str, object]:
+        return {
+            "url": "http://hl7.org/fhir/5.0/StructureDefinition/extension-ValueSet.expansion.contains.property",
+            "extension": [
+                {"url": "value", **value},
+                {"url": "code", "valueCode": "example"},
+            ],
+        }
+
+    ext = [
+        {"url": "other"},
+        prop(valueBoolean=False),
+        prop(valueInteger=0),
+        prop(valueCoding={"code": "001"}),
+        prop(),
+    ]
+    expected = [
+        {"code": "example", "valueBoolean": False},
+        {"code": "example", "valueInteger": 0},
+        {"code": "example", "valueCoding": {"code": "001"}},
+    ]
+    assert fhir_expansion_properties({"extension": ext}) == expected
+    assert (
+        fhir_expansion_properties({"property": expected, "extension": ext}) == expected
+    )
+    assert fhir_expansion_properties({}) == []
+
+
+@pytest.mark.parametrize("name", ["source", "originMap"])
+def test_match_map_version_is_independent_of_coding_version(name: str) -> None:
+    from omophub import fhir_concept_map_reference
+
+    url = "http://hl7.org/fhir/uv/omop/ConceptMap/EncounterAdmitSource"
+    coding = {"name": "concept", "valueCoding": {"version": "20240830"}}
+    bare = {"name": name, "valueUri": url}
+    versioned = {"name": name, "valueUri": url + "|2.0.0"}
+    assert fhir_concept_map_reference({"part": [coding, versioned]}) == {
+        "url": url,
+        "version": "2.0.0",
+    }
+    assert fhir_concept_map_reference({"part": [bare]}) == {"url": url}
+    assert fhir_concept_map_reference(
+        {"part": [{"name": name, "valueCanonical": url + "|20240830"}]}
+    ) == {"url": url, "version": "20240830"}
+    assert fhir_concept_map_reference({"part": [coding]}) is None
+    assert fhir_concept_map_reference({"part": [bare, versioned]}) is None
+    assert (
+        fhir_concept_map_reference({"part": [{"name": name, "valueUri": url + "|a|b"}]})
+        is None
+    )

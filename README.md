@@ -209,7 +209,20 @@ For raw `CodeSystem/$lookup` responses, find `display` by name and read
 `valueString`. Keep repeated `property` entries. For `vocabulary-id` and
 `invalid-reason`, read `valueString` with `valueCode` as a fallback for older
 servers. For `valid-start-date` and `valid-end-date`, read `valueDateTime`
-with `valueDate` as a fallback.
+with `valueDate` as a fallback. For unified OMOP lookups, use the top-level
+`code`, `display` and `version` parameters. The optional clinical profile can
+omit duplicate properties and nested versions. Request `property=*` for full
+detail.
+
+For raw FHIR responses, the SDK exports two helpers.
+
+- Pass one `ValueSet.expansion.contains` entry to `fhir_expansion_properties(entry)`
+  to read R4/R4B extensions and native R5 properties in the same format.
+- Pass one `ConceptMap/$translate` match parameter to `fhir_concept_map_reference(match)`
+  to read the map URL and optional version from `source` or `originMap`.
+  An IG map version such as `2.0.0` is separate from the target coding's OMOP
+  release such as `20240830`. A missing or ambiguous map returns
+  `None`.
 
 **When to use which**: the Concept Resolver (`client.fhir.resolve`) gives you OMOP-enriched answers - standard concept ID, CDM target table, mapping quality. Use `fhirpy` via `get_fhirpy_client()` when you need raw FHIR responses for FHIR-native tooling.
 

@@ -36,6 +36,8 @@ from ._exceptions import (
 )
 from ._version import __version__
 from .fhir_interop import (
+    fhir_concept_map_reference,
+    fhir_expansion_properties,
     get_async_fhirpy_client,
     get_fhir_server_url,
     get_fhirpy_client,
@@ -126,6 +128,8 @@ __all__ = [
     "api_key",
     "api_url",
     # FHIR interop helpers
+    "fhir_concept_map_reference",
+    "fhir_expansion_properties",
     "get_async_fhirpy_client",
     "get_fhir_server_url",
     "get_fhirpy_client",

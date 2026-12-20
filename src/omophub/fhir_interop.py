@@ -16,6 +16,7 @@ Example:
 
 from __future__ import annotations
 
+import re
 from typing import TYPE_CHECKING, Any, Literal
 
 if TYPE_CHECKING:
@@ -101,7 +102,52 @@ def get_async_fhirpy_client(
     )
 
 
+_CONTAINS_PROPERTY = "http://hl7.org/fhir/5.0/StructureDefinition/extension-ValueSet.expansion.contains.property"
+
+
+def _objects(value: object) -> list[dict[str, Any]]:
+    if not isinstance(value, list):
+        return []
+    return [item for item in value if isinstance(item, dict)]
+
+
+def fhir_expansion_properties(entry: dict[str, Any]) -> list[dict[str, Any]]:
+    """Read one ValueSet.expansion.contains entry as native R5 properties, including R4 extensions."""
+    native = _objects(entry.get("property"))
+    if native:
+        return native
+    properties = []
+    for ext in _objects(entry.get("extension")):
+        if ext.get("url") != _CONTAINS_PROPERTY:
+            continue
+        parts = _objects(ext.get("extension"))
+        code = next((p.get("valueCode") for p in parts if p.get("url") == "code"), None)
+        value = next((p for p in parts if p.get("url") in ("value", "value[x]")), {})
+        key = next((k for k in value if re.match(r"value[A-Z]", k)), None)
+        if isinstance(code, str) and code and key and value[key] is not None:
+            properties.append({"code": code, key: value[key]})
+    return properties
+
+
+def fhir_concept_map_reference(match: dict[str, Any]) -> dict[str, str] | None:
+    """Read a $translate match's map URL and optional map version independently of Coding.version."""
+    refs = [
+        p
+        for p in _objects(match.get("part"))
+        if p.get("name") in ("source", "originMap")
+    ]
+    if len(refs) != 1:
+        return None
+    ref = refs[0].get("valueUri", refs[0].get("valueCanonical"))
+    if not isinstance(ref, str) or not re.fullmatch(r"[^|\s]+(?:\|[^|\s]+)?", ref):
+        return None
+    url, _, version = ref.partition("|")
+    return {"url": url, "version": version} if version else {"url": url}
+
+
 __all__ = [
+    "fhir_concept_map_reference",
+    "fhir_expansion_properties",
     "get_async_fhirpy_client",
     "get_fhir_server_url",
     "get_fhirpy_client",

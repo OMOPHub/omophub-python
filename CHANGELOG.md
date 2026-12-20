@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Use `fhir_expansion_properties` to read properties from R4/R4B expansion extensions or R5 native fields, including repeated properties and typed values.
+- Use `fhir_concept_map_reference` to read bare or versioned ConceptMap URLs from translation matches. The map version stays separate from the target coding's vocabulary release.
+
 ## [1.11.0] - 2026-12-19
 
 ### Added
