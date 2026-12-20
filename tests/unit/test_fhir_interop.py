@@ -226,6 +226,12 @@ def test_match_map_version_is_independent_of_coding_version(name: str) -> None:
         "url": url,
         "version": "2.0.0",
     }
+    contained = {"name": name, "valueCanonical": "#map"}
+    assert fhir_concept_map_reference({"part": [contained]}) == {"url": "#map"}
+    assert (
+        fhir_concept_map_reference({"part": [{"name": name, "valueCanonical": "#"}]})
+        is None
+    )
     fragment = {"name": name, "valueCanonical": url + "|2.0.0#group"}
     assert fhir_concept_map_reference({"part": [fragment]}) == {
         "url": url + "#group",

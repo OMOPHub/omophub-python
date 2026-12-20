@@ -141,6 +141,8 @@ def fhir_concept_map_reference(match: dict[str, Any]) -> dict[str, str] | None:
     ref = refs[0].get("valueUri", refs[0].get("valueCanonical"))
     if not isinstance(ref, str):
         return None
+    if re.fullmatch(r"#[^|#\s]+", ref):
+        return {"url": ref}
     parsed = re.fullmatch(r"([^|#\s]+)(?:\|([^|#\s]+))?(#[^|#\s]+)?", ref)
     if not parsed:
         return None
